@@ -1,0 +1,16 @@
+{$PAYSENTINEL_DOMAIN} {
+    encode zstd gzip
+
+    @private path /api/v1/engineering/* /actuator/*
+    respond @private 404
+
+    handle /api/* {
+        reverse_proxy payment-core:8080
+    }
+
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}

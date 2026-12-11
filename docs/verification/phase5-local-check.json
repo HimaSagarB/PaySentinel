@@ -1,0 +1,96 @@
+{
+  "result": "PASS",
+  "quiescent": true,
+  "legacyCapturedExcluded": [
+    "2823e76f-9549-4ac8-b281-dc54958a5a8c",
+    "035128ca-9509-47b4-ad54-832b5944027a"
+  ],
+  "checks": {
+    "journalBalance": {
+      "status": "PASS",
+      "checked": 13,
+      "failures": []
+    },
+    "captureAllocation": {
+      "status": "PASS",
+      "checked": 8,
+      "failures": []
+    },
+    "stateHistory": {
+      "status": "PASS",
+      "checked": 8,
+      "failures": []
+    },
+    "balanceProjection": {
+      "status": "PASS",
+      "checked": 24,
+      "failures": []
+    },
+    "idempotency": {
+      "status": "PASS",
+      "checked": 8,
+      "failures": []
+    },
+    "providerDebit": {
+      "status": "PASS",
+      "checked": 8,
+      "failures": []
+    },
+    "tenantIsolation": {
+      "status": "PASS",
+      "checked": 47,
+      "failures": []
+    },
+    "refundBounds": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    },
+    "refundJournals": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    },
+    "remittanceJournals": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    },
+    "settlementFunding": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    },
+    "settlementJournals": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    },
+    "providerLifecycle": {
+      "status": "PASS",
+      "checked": 3,
+      "failures": []
+    },
+    "outboxDelivery": {
+      "status": "PASS",
+      "checked": 28,
+      "failures": []
+    },
+    "consumerDeduplication": {
+      "status": "PASS",
+      "checked": 29,
+      "failures": []
+    },
+    "webhookDelivery": {
+      "status": "PASS",
+      "checked": 3,
+      "failures": []
+    },
+    "boundedRecovery": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    }
+  },
+  "note": "Snapshots are atomic within each database, not across databases. Quiescent mode requires external write pause."
+}

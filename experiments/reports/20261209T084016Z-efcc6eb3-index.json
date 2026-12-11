@@ -1,0 +1,110 @@
+{
+  "suiteId": "20261209T084016Z-efcc6eb3",
+  "project": "paysentinel_lab_177080dba1",
+  "scenarios": [
+    {
+      "scenario": "duplicate_payment_storm",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-duplicate_payment_storm.json",
+      "error": null
+    },
+    {
+      "scenario": "lost_provider_response",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-lost_provider_response.json",
+      "error": null
+    },
+    {
+      "scenario": "provider_outage",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-provider_outage.json",
+      "error": null
+    },
+    {
+      "scenario": "crash_after_financial_commit",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-crash_after_financial_commit.json",
+      "error": null
+    },
+    {
+      "scenario": "duplicate_event_delivery",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-duplicate_event_delivery.json",
+      "error": null
+    },
+    {
+      "scenario": "concurrent_refunds",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-concurrent_refunds.json",
+      "error": null
+    },
+    {
+      "scenario": "redis_outage",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-redis_outage.json",
+      "error": null
+    },
+    {
+      "scenario": "kafka_outage",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-kafka_outage.json",
+      "error": null
+    },
+    {
+      "scenario": "settlement_discrepancy",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-settlement_discrepancy.json",
+      "error": null
+    },
+    {
+      "scenario": "concurrent_settlements",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-concurrent_settlements.json",
+      "error": null
+    },
+    {
+      "scenario": "multiple_recovery_workers",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-multiple_recovery_workers.json",
+      "error": null
+    },
+    {
+      "scenario": "mixed_workload",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-mixed_workload.json",
+      "error": null
+    },
+    {
+      "scenario": "differential_reference",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-differential_reference.json",
+      "error": null
+    },
+    {
+      "scenario": "merchant_endpoint_outage",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-merchant_endpoint_outage.json",
+      "error": null
+    },
+    {
+      "scenario": "webhook_signature_modification",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-webhook_signature_modification.json",
+      "error": null
+    },
+    {
+      "scenario": "out_of_order_callbacks",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-out_of_order_callbacks.json",
+      "error": null
+    },
+    {
+      "scenario": "network_latency_and_interruption",
+      "status": "PASS",
+      "report": "/Users/himasagarb/Desktop/Projects/PaySentinel/experiments/reports/20261209T084016Z-efcc6eb3-network_latency_and_interruption.json",
+      "error": null
+    }
+  ],
+  "startupError": null,
+  "cleanupError": null
+}

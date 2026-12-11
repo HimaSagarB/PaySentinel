@@ -1,0 +1,148 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /work/tests/benchmarks/payment.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 10 max VUs, 40s max duration (incl. graceful stop):
+              * default: 10 looping VUs for 10s (gracefulStop: 30s)
+
+
+running (01.0s), 10/10 VUs, 1295 complete and 0 interrupted iterations
+default   [  10% ] 10 VUs  01.0s/10s
+
+running (02.0s), 10/10 VUs, 3322 complete and 0 interrupted iterations
+default   [  20% ] 10 VUs  02.0s/10s
+
+running (03.0s), 10/10 VUs, 5592 complete and 0 interrupted iterations
+default   [  30% ] 10 VUs  03.0s/10s
+
+running (04.0s), 10/10 VUs, 6940 complete and 0 interrupted iterations
+default   [  40% ] 10 VUs  04.0s/10s
+
+running (05.0s), 10/10 VUs, 7704 complete and 0 interrupted iterations
+default   [  50% ] 10 VUs  05.0s/10s
+
+running (06.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default   [  60% ] 10 VUs  06.0s/10s
+
+running (07.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default   [  70% ] 10 VUs  07.0s/10s
+
+running (08.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default   [  80% ] 10 VUs  08.0s/10s
+
+running (09.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default   [  90% ] 10 VUs  09.0s/10s
+
+running (10.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default   [ 100% ] 10 VUs  10s
+
+running (11.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (12.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (13.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (14.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (15.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (16.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (17.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (18.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (19.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (20.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (21.0s), 10/10 VUs, 7800 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+time="2026-12-11T03:04:00Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:00Z" level=error msg="duplicate_response_status=0" source=console
+time="2026-12-11T03:04:00Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:00Z" level=error msg="duplicate_response_status=0" source=console
+
+running (22.0s), 08/10 VUs, 7802 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+time="2026-12-11T03:04:00Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:00Z" level=error msg="duplicate_response_status=0" source=console
+time="2026-12-11T03:04:00Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:00Z" level=error msg="duplicate_response_status=0" source=console
+time="2026-12-11T03:04:00Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:00Z" level=error msg="duplicate_response_status=0" source=console
+
+running (23.0s), 05/10 VUs, 7805 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+time="2026-12-11T03:04:01Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:01Z" level=error msg="duplicate_response_status=0" source=console
+time="2026-12-11T03:04:01Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:01Z" level=error msg="duplicate_response_status=0" source=console
+time="2026-12-11T03:04:01Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:01Z" level=error msg="duplicate_response_status=0" source=console
+time="2026-12-11T03:04:01Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:01Z" level=error msg="duplicate_response_status=0" source=console
+
+running (24.0s), 01/10 VUs, 7809 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+
+running (25.0s), 01/10 VUs, 7809 complete and 0 interrupted iterations
+default ↓ [ 100% ] 10 VUs  10s
+time="2026-12-11T03:04:03Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/checkout/payments\": request timeout"
+time="2026-12-11T03:04:03Z" level=error msg="duplicate_response_status=0" source=console
+
+
+  █ THRESHOLDS 
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.12%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 7810   310.65993/s
+    checks_succeeded...: 99.87% 7800 out of 7810
+    checks_failed......: 0.12%  10 out of 7810
+
+    ✗ replay captured
+      ↳  99% — ✓ 7800 / ✗ 10
+
+    HTTP
+    http_req_duration..............: avg=3.62ms  min=0s       med=2.88ms max=34.34ms p(90)=6.76ms p(95)=8.45ms p(99)=14.03ms
+      { expected_response:true }...: avg=3.63ms  min=656.66µs med=2.88ms max=34.34ms p(90)=6.76ms p(95)=8.45ms p(99)=14.03ms
+    http_req_failed................: 0.12%  10 out of 7810
+    http_reqs......................: 7810   310.65993/s
+
+    EXECUTION
+    iteration_duration.............: avg=29.29ms min=680.2µs  med=2.94ms max=20s     p(90)=6.85ms p(95)=8.58ms p(99)=15.21ms
+    iterations.....................: 7810   310.65993/s
+    vus............................: 1      min=1          max=10
+    vus_max........................: 10     min=10         max=10
+
+    NETWORK
+    data_received..................: 6.0 MB 240 kB/s
+    data_sent......................: 2.5 MB 99 kB/s
+
+
+
+
+running (25.1s), 00/10 VUs, 7810 complete and 0 interrupted iterations
+default ✓ [ 100% ] 10 VUs  10s

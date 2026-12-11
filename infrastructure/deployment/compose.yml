@@ -1,0 +1,81 @@
+# Use after security review and paid-cloud approval:
+# docker compose -f docker-compose.yml -f infrastructure/deployment/compose.yml --profile app up -d --build --wait
+# The !reset tag requires Docker Compose 2.24 or newer.
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a unique gateway migration password}
+    mem_limit: 1g
+  provider-db:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${PROVIDER_DATABASE_PASSWORD:?set a unique Alpha database password}
+    mem_limit: 768m
+  beta-db:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${BETA_DATABASE_PASSWORD:?set a unique Beta database password}
+    mem_limit: 768m
+  gamma-db:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${GAMMA_DATABASE_PASSWORD:?set a unique Gamma database password}
+    mem_limit: 768m
+  redis:
+    ports: !reset []
+    mem_limit: 256m
+  kafka:
+    ports: !reset []
+    mem_limit: 2g
+  provider-alpha:
+    ports: !reset []
+    environment:
+      PROVIDER_DATABASE_PASSWORD: ${PROVIDER_DATABASE_PASSWORD:?}
+      PROVIDER_TOKEN: ${PROVIDER_TOKEN:?}
+    mem_limit: 768m
+  provider-beta:
+    ports: !reset []
+    environment:
+      PROVIDER_DATABASE_PASSWORD: ${BETA_DATABASE_PASSWORD:?}
+      PROVIDER_TOKEN: ${PROVIDER_TOKEN:?}
+    mem_limit: 768m
+  provider-gamma:
+    ports: !reset []
+    environment:
+      PROVIDER_DATABASE_PASSWORD: ${GAMMA_DATABASE_PASSWORD:?}
+      PROVIDER_TOKEN: ${PROVIDER_TOKEN:?}
+    mem_limit: 768m
+  payment-core:
+    ports: !reset []
+    environment:
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?set a unique gateway runtime password}
+      SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:?}
+      PROVIDER_TOKEN: ${PROVIDER_TOKEN:?}
+      WEBHOOK_ENCRYPTION_KEY: ${WEBHOOK_ENCRYPTION_KEY:?set a unique encryption key}
+      METRICS_SCRAPE_TOKEN: ${METRICS_SCRAPE_TOKEN:?}
+      COOKIE_SECURE: "true"
+      WEBHOOK_ALLOW_LOOPBACK: "false"
+      WEBHOOK_LAB_RECEIVER_ALLOWED: "false"
+      LAB_EXECUTION_ENABLED: "false"
+      FRONTEND_URL: https://${PAYSENTINEL_DOMAIN:?set an HTTPS domain}
+    mem_limit: 3g
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/deployment/frontend.Dockerfile
+    environment:
+      PAYSENTINEL_DOMAIN: ${PAYSENTINEL_DOMAIN:?set an HTTPS domain}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - payment-core
+    mem_limit: 256m
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

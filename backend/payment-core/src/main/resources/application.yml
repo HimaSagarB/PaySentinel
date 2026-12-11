@@ -1,0 +1,108 @@
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:63799}
+      timeout: 2s
+      connect-timeout: 2s
+  application:
+    name: payment-core
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9094}
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
+    consumer:
+      group-id: paysentinel-webhook-dispatch
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        isolation.level: read_committed
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+  task:
+    scheduling:
+      pool:
+        size: 4
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:54329/paysentinel}
+    username: ${DATABASE_USER:paysentinel_app}
+    password: ${DATABASE_PASSWORD:local-app-only}
+    hikari:
+      maximum-pool-size: 10
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    clean-disabled: true
+  jackson:
+    time-zone: UTC
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${BACKEND_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLE_RATE:0.1}
+  otlp:
+    tracing:
+      export:
+        enabled: ${OTLP_TRACING_ENABLED:false}
+    endpoint: ${OTLP_TRACES_URL:http://127.0.0.1:4318/v1/traces}
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+logging:
+  structured:
+    format:
+      console: logstash
+
+app:
+  settlement:
+    schedules-enabled: ${SETTLEMENT_SCHEDULES_ENABLED:false}
+  metrics:
+    scrape-token: ${METRICS_SCRAPE_TOKEN:}
+  lab:
+    execution-enabled: ${LAB_EXECUTION_ENABLED:false}
+    repo-root: ${LAB_REPO_ROOT:.}
+    report-directory: ${LAB_REPORT_DIRECTORY:experiments/reports}
+  risk:
+    enabled: ${RISK_ENABLED:false}
+  reliability:
+    enabled: ${RELIABILITY_ENABLED:false}
+    topic: ${RELIABILITY_TOPIC:paysentinel.events.v1}
+  webhooks:
+    encryption-key: ${WEBHOOK_ENCRYPTION_KEY:local-synthetic-webhook-key-32b!!}
+    allow-loopback: ${WEBHOOK_ALLOW_LOOPBACK:false}
+    allow-lab-receiver: ${WEBHOOK_LAB_RECEIVER_ALLOWED:false}
+  cookies:
+    secure: ${COOKIE_SECURE:false}
+  frontend:
+    url: ${FRONTEND_URL:http://127.0.0.1:5173}
+  provider:
+    url: ${PROVIDER_URL:http://127.0.0.1:8081}
+    beta-url: ${BETA_PROVIDER_URL:http://127.0.0.1:8082}
+    gamma-url: ${GAMMA_PROVIDER_URL:http://127.0.0.1:8083}
+    token: ${PROVIDER_TOKEN:local-provider-service-token-change-before-deploy}
+  routing:
+    health-poll-enabled: ${ROUTING_HEALTH_POLL_ENABLED:false}

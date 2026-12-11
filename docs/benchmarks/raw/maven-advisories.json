@@ -1,0 +1,26 @@
+{
+  "source": "https://api.osv.dev/v1/querybatch",
+  "ecosystem": "Maven",
+  "packagesChecked": 187,
+  "findings": [
+    {
+      "package": "org.springframework:spring-web",
+      "version": "6.2.19",
+      "scope": "compile",
+      "advisory": "GHSA-549f-4rpc-3rw9"
+    },
+    {
+      "package": "org.springframework:spring-webmvc",
+      "version": "6.2.19",
+      "scope": "compile",
+      "advisory": "GHSA-j9f9-w8pj-32f8"
+    },
+    {
+      "package": "org.springframework:spring-webmvc",
+      "version": "6.2.19",
+      "scope": "compile",
+      "advisory": "GHSA-pc63-qcmh-9cmg"
+    }
+  ],
+  "incomplete": []
+}

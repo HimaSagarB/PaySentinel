@@ -1,0 +1,106 @@
+{
+  "result": "PASS",
+  "quiescent": true,
+  "legacyCapturedExcluded": [
+    "2823e76f-9549-4ac8-b281-dc54958a5a8c",
+    "035128ca-9509-47b4-ad54-832b5944027a"
+  ],
+  "checks": {
+    "journalBalance": {
+      "status": "PASS",
+      "checked": 14009,
+      "failures": []
+    },
+    "paymentUniqueness": {
+      "status": "PASS",
+      "checked": 14003,
+      "failures": []
+    },
+    "financialEventConsistency": {
+      "status": "PASS",
+      "checked": 14005,
+      "failures": []
+    },
+    "captureAllocation": {
+      "status": "PASS",
+      "checked": 14000,
+      "failures": []
+    },
+    "stateHistory": {
+      "status": "PASS",
+      "checked": 14001,
+      "failures": []
+    },
+    "balanceProjection": {
+      "status": "PASS",
+      "checked": 68,
+      "failures": []
+    },
+    "idempotency": {
+      "status": "PASS",
+      "checked": 14001,
+      "failures": []
+    },
+    "providerDebit": {
+      "status": "PASS",
+      "checked": 14000,
+      "failures": []
+    },
+    "tenantIsolation": {
+      "status": "PASS",
+      "checked": 56027,
+      "failures": []
+    },
+    "refundBounds": {
+      "status": "PASS",
+      "checked": 3,
+      "failures": []
+    },
+    "refundJournals": {
+      "status": "PASS",
+      "checked": 3,
+      "failures": []
+    },
+    "remittanceJournals": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    },
+    "settlementFunding": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    },
+    "settlementJournals": {
+      "status": "PASS",
+      "checked": 1,
+      "failures": []
+    },
+    "providerLifecycle": {
+      "status": "PASS",
+      "checked": 5,
+      "failures": []
+    },
+    "outboxDelivery": {
+      "status": "PASS",
+      "checked": 56005,
+      "failures": []
+    },
+    "consumerDeduplication": {
+      "status": "PASS",
+      "checked": 48574,
+      "failures": []
+    },
+    "webhookDelivery": {
+      "status": "PASS",
+      "checked": 3,
+      "failures": []
+    },
+    "boundedRecovery": {
+      "status": "PASS",
+      "checked": 3,
+      "failures": []
+    }
+  },
+  "note": "Snapshots are atomic within each database, not across databases. Quiescent mode requires external write pause."
+}

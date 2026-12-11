@@ -1,0 +1,128 @@
+{
+  "uid": "provider-health",
+  "title": "Provider health",
+  "tags": [
+    "paysentinel",
+    "synthetic"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 40,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Recent success ratio",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_provider_recent_success_ratio",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Recent latency, ms",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_provider_recent_latency_ms",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Open circuit",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_provider_circuit_open",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Provider p95 seconds",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by (le,provider)(rate(paysentinel_provider_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Availability (latest poll)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_provider_availability",
+          "legendFormat": "{{provider}} {{check}} {{operation}}"
+        }
+      ]
+    }
+  ]
+}

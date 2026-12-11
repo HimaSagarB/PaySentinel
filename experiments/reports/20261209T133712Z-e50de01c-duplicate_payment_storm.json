@@ -1,0 +1,419 @@
+{
+  "runId": "20261209T133712Z-e50de01c-duplicate_payment_storm",
+  "scenario": "duplicate_payment_storm",
+  "status": "PASS",
+  "startedAt": "2026-12-09T13:37:48.974495+00:00",
+  "config": {
+    "seed": 7,
+    "count": 10,
+    "isolated": true,
+    "project": "paysentinel_lab_d84360f329",
+    "amountPaise": 120000,
+    "provider": "BETA",
+    "concurrency": 4,
+    "faultDurationMs": 400,
+    "routingStrategy": "STATIC"
+  },
+  "environment": {
+    "composeProject": "paysentinel_lab_d84360f329",
+    "ports": {
+      "POSTGRES_PORT": 51309,
+      "PROVIDER_ALPHA_DB_PORT": 51310,
+      "PROVIDER_BETA_DB_PORT": 51311,
+      "PROVIDER_GAMMA_DB_PORT": 51312,
+      "REDIS_PORT": 51313,
+      "KAFKA_HOST_PORT": 51314,
+      "BACKEND_PORT": 51315,
+      "PROVIDER_ALPHA_PORT": 51316,
+      "PROVIDER_BETA_PORT": 51317,
+      "PROVIDER_GAMMA_PORT": 51318,
+      "LAB_RECEIVER_PORT": 51319,
+      "TOXIPROXY_API_PORT": 51320
+    },
+    "gitCommit": null,
+    "sourceSha256": "263bb3ac6d4802f1a13bccd29eb57c09a580ea719eee37a8e782cb33fd75fd44"
+  },
+  "metrics": {
+    "paymentId": "bca3ec4e-6492-439c-8f6b-85aaa6b34c0b",
+    "initialCaptureBeforeStorm": true,
+    "duplicateRequestsSubmitted": 10,
+    "concurrency": 4,
+    "accepted": 10,
+    "transportOrHttpFailures": 0,
+    "logicalPayments": 1,
+    "providerDebits": 1,
+    "captureJournals": 1,
+    "latency": {
+      "p50Ms": 17.76,
+      "p95Ms": 25.12,
+      "p99Ms": 25.12,
+      "maxMs": 26.68
+    }
+  },
+  "timeline": [
+    {
+      "at": "2026-12-09T13:37:49.861537+00:00",
+      "action": "provider_behavior",
+      "provider": "ALPHA",
+      "behavior": {
+        "unavailable": false,
+        "latencyMs": 0,
+        "declinePercent": 0,
+        "lostResponsePercent": 0,
+        "reportAmountOffsetPaise": 0,
+        "seed": 7
+      }
+    },
+    {
+      "at": "2026-12-09T13:37:49.909744+00:00",
+      "action": "provider_behavior",
+      "provider": "BETA",
+      "behavior": {
+        "unavailable": false,
+        "latencyMs": 0,
+        "declinePercent": 0,
+        "lostResponsePercent": 0,
+        "reportAmountOffsetPaise": 0,
+        "seed": 7
+      }
+    },
+    {
+      "at": "2026-12-09T13:37:49.975810+00:00",
+      "action": "provider_behavior",
+      "provider": "GAMMA",
+      "behavior": {
+        "unavailable": false,
+        "latencyMs": 0,
+        "declinePercent": 0,
+        "lostResponsePercent": 0,
+        "reportAmountOffsetPaise": 0,
+        "seed": 7
+      }
+    },
+    {
+      "at": "2026-12-09T13:37:51.224160+00:00",
+      "action": "merchant_created",
+      "merchant": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+    },
+    {
+      "at": "2026-12-09T13:37:52.155290+00:00",
+      "action": "storm_completed",
+      "submitted": 10,
+      "concurrency": 4,
+      "payment": "bca3ec4e-6492-439c-8f6b-85aaa6b34c0b",
+      "debits": 1,
+      "journals": 1
+    }
+  ],
+  "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7",
+  "independentChecker": {
+    "result": "PASS",
+    "quiescent": true,
+    "legacyCapturedExcluded": [],
+    "checks": {
+      "journalBalance": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "paymentUniqueness": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "financialEventConsistency": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "captureAllocation": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "stateHistory": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "balanceProjection": {
+        "status": "PASS",
+        "checked": 3,
+        "failures": []
+      },
+      "idempotency": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "providerDebit": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "tenantIsolation": {
+        "status": "PASS",
+        "checked": 4,
+        "failures": []
+      },
+      "refundBounds": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "refundJournals": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "remittanceJournals": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "settlementFunding": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "settlementJournals": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "providerLifecycle": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "outboxDelivery": {
+        "status": "PASS",
+        "checked": 4,
+        "failures": []
+      },
+      "consumerDeduplication": {
+        "status": "PASS",
+        "checked": 4,
+        "failures": []
+      },
+      "webhookDelivery": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "boundedRecovery": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      }
+    },
+    "note": "Snapshots are atomic within each database, not across databases. Quiescent mode requires external write pause."
+  },
+  "invariants": {
+    "balancedJournals": {
+      "status": "PASS",
+      "expected": "Every posted journal has equal debit and credit",
+      "observed": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "journalBalance",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605638+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "paymentUniqueness": {
+      "status": "PASS",
+      "expected": "Each order has at most one successful capture",
+      "observed": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "paymentUniqueness",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605654+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "providerDebitUniqueness": {
+      "status": "PASS",
+      "expected": "Each captured payment has one matching original-provider debit",
+      "observed": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "providerDebit",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605657+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "refundBounds": {
+      "status": "NOT_APPLICABLE",
+      "expected": "Refunded and reserved amounts stay within captured gross",
+      "observed": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "refundBounds",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605662+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "ledgerProjection": {
+      "status": "PASS",
+      "expected": "Stored balances equal posted ledger entries",
+      "observed": {
+        "status": "PASS",
+        "checked": 3,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "balanceProjection",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605665+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "settlementCorrectness": {
+      "status": "NOT_APPLICABLE",
+      "expected": "Allocations do not exceed funded merchant obligations",
+      "observed": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "settlementFunding",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605667+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "stateTransitions": {
+      "status": "PASS",
+      "expected": "Persisted transitions follow the payment state machine",
+      "observed": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "stateHistory",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605668+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "financialEvents": {
+      "status": "PASS",
+      "expected": "Every current-book capture has one durable outbox event",
+      "observed": {
+        "status": "PASS",
+        "checked": 1,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "financialEventConsistency",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605670+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "consumerIdempotency": {
+      "status": "PASS",
+      "expected": "Duplicate delivery has one logical consumer marker",
+      "observed": {
+        "status": "PASS",
+        "checked": 4,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "consumerDeduplication",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605672+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "merchantIsolation": {
+      "status": "PASS",
+      "expected": "Financial records belong to their merchant",
+      "observed": {
+        "status": "PASS",
+        "checked": 4,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "tenantIsolation",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605675+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "providerReconciliation": {
+      "status": "NOT_APPLICABLE",
+      "expected": "Provider lifecycle records match internal operations",
+      "observed": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "providerLifecycle",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605676+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    },
+    "boundedRecovery": {
+      "status": "NOT_APPLICABLE",
+      "expected": "Recovery jobs respect bounded attempts and resolution evidence",
+      "observed": {
+        "status": "NOT_APPLICABLE",
+        "checked": 0,
+        "failures": []
+      },
+      "affectedRecords": [],
+      "supportingEvidence": {
+        "source": "independent read-only database snapshots",
+        "check": "boundedRecovery",
+        "merchantId": "51e10730-3ead-40df-aba0-04b7ceb94be7"
+      },
+      "timestamp": "2026-12-09T13:37:52.605677+00:00",
+      "experimentReference": "20261209T133712Z-e50de01c-duplicate_payment_storm"
+    }
+  },
+  "finishedAt": "2026-12-09T13:37:52.605681+00:00"
+}

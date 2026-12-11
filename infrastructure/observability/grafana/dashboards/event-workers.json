@@ -1,0 +1,150 @@
+{
+  "uid": "event-workers",
+  "title": "Event and worker infrastructure",
+  "tags": [
+    "paysentinel",
+    "synthetic"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 40,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Outbox pending",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_outbox_pending",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Outbox oldest seconds",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_outbox_oldest_seconds",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Outbox dead letter",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_outbox_dead",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Recovery pending",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_recovery_pending",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Recovery attempts",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "paysentinel_recovery_attempts",
+          "legendFormat": "{{provider}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Recovery p95 seconds",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by (le)(rate(paysentinel_recovery_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{provider}} {{check}} {{operation}}"
+        }
+      ]
+    }
+  ]
+}

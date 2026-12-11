@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: PaySentinel
+    orgId: 1
+    folder: PaySentinel
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

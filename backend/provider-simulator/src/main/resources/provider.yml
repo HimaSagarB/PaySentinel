@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: provider-alpha
+  datasource:
+    url: ${PROVIDER_DATABASE_URL:jdbc:postgresql://localhost:54330/provider_alpha}
+    username: ${PROVIDER_DATABASE_USER:provider_alpha}
+    password: ${PROVIDER_DATABASE_PASSWORD:local-provider-only}
+  flyway:
+    locations: classpath:provider-migrations
+    clean-disabled: true
+server:
+  address: ${PROVIDER_BIND_ADDRESS:127.0.0.1}
+  port: ${PROVIDER_PORT:8081}
+  error:
+    include-message: never
+    include-stacktrace: never
+provider:
+  name: ${PROVIDER_NAME:ALPHA}
+  token: ${PROVIDER_TOKEN:local-provider-service-token-change-before-deploy}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+logging:
+  structured:
+    format:
+      console: logstash

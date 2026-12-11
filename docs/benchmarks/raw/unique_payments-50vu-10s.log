@@ -1,0 +1,135 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /work/tests/benchmarks/payment.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 40s max duration (incl. graceful stop):
+              * default: 50 looping VUs for 10s (gracefulStop: 30s)
+
+
+running (01.0s), 50/50 VUs, 234 complete and 0 interrupted iterations
+default   [  10% ] 50 VUs  01.0s/10s
+
+running (02.0s), 50/50 VUs, 490 complete and 0 interrupted iterations
+default   [  20% ] 50 VUs  02.0s/10s
+
+running (03.0s), 50/50 VUs, 738 complete and 0 interrupted iterations
+default   [  30% ] 50 VUs  03.0s/10s
+
+running (04.0s), 50/50 VUs, 948 complete and 0 interrupted iterations
+default   [  40% ] 50 VUs  04.0s/10s
+
+running (05.0s), 50/50 VUs, 1162 complete and 0 interrupted iterations
+default   [  50% ] 50 VUs  05.0s/10s
+
+running (06.0s), 50/50 VUs, 1394 complete and 0 interrupted iterations
+default   [  60% ] 50 VUs  06.0s/10s
+
+running (07.0s), 50/50 VUs, 1632 complete and 0 interrupted iterations
+default   [  70% ] 50 VUs  07.0s/10s
+
+running (08.0s), 50/50 VUs, 1849 complete and 0 interrupted iterations
+default   [  80% ] 50 VUs  08.0s/10s
+
+running (09.0s), 50/50 VUs, 2060 complete and 0 interrupted iterations
+default   [  90% ] 50 VUs  09.0s/10s
+
+running (10.0s), 50/50 VUs, 2272 complete and 0 interrupted iterations
+default   [ 100% ] 50 VUs  10.0s/10s
+
+running (11.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (12.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (13.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (14.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (15.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (16.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (17.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (18.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (19.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (20.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (21.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (22.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (23.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (24.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (25.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (26.0s), 12/50 VUs, 2311 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+running (27.0s), 01/50 VUs, 2322 complete and 0 interrupted iterations
+default ↓ [ 100% ] 50 VUs  10s
+
+
+  █ THRESHOLDS 
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 6969    257.750598/s
+    checks_succeeded...: 100.00% 6969 out of 6969
+    checks_failed......: 0.00%   0 out of 6969
+
+    ✓ order created
+    ✓ checkout created
+    ✓ payment captured
+
+    HTTP
+    http_req_duration..............: avg=67.14ms  min=1.41ms  med=48.36ms  max=292.35ms p(90)=142.74ms p(95)=166.13ms p(99)=212.47ms
+      { expected_response:true }...: avg=67.14ms  min=1.41ms  med=48.36ms  max=292.35ms p(90)=142.74ms p(95)=166.13ms p(99)=212.47ms
+    http_req_failed................: 0.00%  0 out of 6969
+    http_reqs......................: 6969   257.750598/s
+
+    EXECUTION
+    iteration_duration.............: avg=302.73ms min=77.75ms med=197.02ms max=19.77s   p(90)=270.06ms p(95)=300.23ms p(99)=357.98ms
+    iterations.....................: 2323   85.916866/s
+    vus............................: 1      min=1         max=50
+    vus_max........................: 50     min=50        max=50
+
+    NETWORK
+    data_received..................: 4.3 MB 160 kB/s
+    data_sent......................: 2.3 MB 86 kB/s
+
+
+
+
+running (27.0s), 00/50 VUs, 2323 complete and 0 interrupted iterations
+default ✓ [ 100% ] 50 VUs  10s

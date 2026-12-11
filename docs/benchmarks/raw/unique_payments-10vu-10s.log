@@ -1,0 +1,84 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /work/tests/benchmarks/payment.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 10 max VUs, 40s max duration (incl. graceful stop):
+              * default: 10 looping VUs for 10s (gracefulStop: 30s)
+
+
+running (01.0s), 10/10 VUs, 127 complete and 0 interrupted iterations
+default   [  10% ] 10 VUs  01.0s/10s
+
+running (02.0s), 10/10 VUs, 327 complete and 0 interrupted iterations
+default   [  20% ] 10 VUs  02.0s/10s
+
+running (03.0s), 10/10 VUs, 511 complete and 0 interrupted iterations
+default   [  30% ] 10 VUs  03.0s/10s
+
+running (04.0s), 10/10 VUs, 692 complete and 0 interrupted iterations
+default   [  40% ] 10 VUs  04.0s/10s
+
+running (05.0s), 10/10 VUs, 929 complete and 0 interrupted iterations
+default   [  50% ] 10 VUs  05.0s/10s
+
+running (06.0s), 10/10 VUs, 1177 complete and 0 interrupted iterations
+default   [  60% ] 10 VUs  06.0s/10s
+
+running (07.0s), 10/10 VUs, 1413 complete and 0 interrupted iterations
+default   [  70% ] 10 VUs  07.0s/10s
+
+running (08.0s), 10/10 VUs, 1639 complete and 0 interrupted iterations
+default   [  80% ] 10 VUs  08.0s/10s
+
+running (09.0s), 10/10 VUs, 1847 complete and 0 interrupted iterations
+default   [  90% ] 10 VUs  09.0s/10s
+
+running (10.0s), 10/10 VUs, 2039 complete and 0 interrupted iterations
+default   [ 100% ] 10 VUs  10.0s/10s
+
+
+  █ THRESHOLDS 
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 6147    612.790707/s
+    checks_succeeded...: 100.00% 6147 out of 6147
+    checks_failed......: 0.00%   0 out of 6147
+
+    ✓ order created
+    ✓ checkout created
+    ✓ payment captured
+
+    HTTP
+    http_req_duration..............: avg=16.15ms min=1.09ms  med=3.49ms  max=216.68ms p(90)=44.27ms p(95)=50.69ms p(99)=69.69ms 
+      { expected_response:true }...: avg=16.15ms min=1.09ms  med=3.49ms  max=216.68ms p(90)=44.27ms p(95)=50.69ms p(99)=69.69ms 
+    http_req_failed................: 0.00%  0 out of 6147
+    http_reqs......................: 6147   612.790707/s
+
+    EXECUTION
+    iteration_duration.............: avg=48.88ms min=22.97ms med=45.01ms max=240.15ms p(90)=62.24ms p(95)=72.19ms p(99)=124.64ms
+    iterations.....................: 2049   204.263569/s
+    vus............................: 10     min=10        max=10
+    vus_max........................: 10     min=10        max=10
+
+    NETWORK
+    data_received..................: 3.8 MB 381 kB/s
+    data_sent......................: 2.0 MB 203 kB/s
+
+
+
+
+running (10.0s), 00/10 VUs, 2049 complete and 0 interrupted iterations
+default ✓ [ 100% ] 10 VUs  10s

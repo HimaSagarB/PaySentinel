@@ -1,0 +1,51 @@
+{
+  "result": "PASS",
+  "quiescent": true,
+  "legacyCapturedExcluded": [
+    "2823e76f-9549-4ac8-b281-dc54958a5a8c",
+    "035128ca-9509-47b4-ad54-832b5944027a"
+  ],
+  "checks": {
+    "journalBalance": {
+      "status": "PASS",
+      "checked": 2,
+      "failures": []
+    },
+    "captureAllocation": {
+      "status": "PASS",
+      "checked": 2,
+      "failures": []
+    },
+    "stateHistory": {
+      "status": "PASS",
+      "checked": 2,
+      "failures": []
+    },
+    "balanceProjection": {
+      "status": "PASS",
+      "checked": 6,
+      "failures": []
+    },
+    "idempotency": {
+      "status": "PASS",
+      "checked": 2,
+      "failures": []
+    },
+    "providerDebit": {
+      "status": "PASS",
+      "checked": 2,
+      "failures": []
+    },
+    "tenantIsolation": {
+      "status": "PASS",
+      "checked": 8,
+      "failures": []
+    },
+    "refundsAndSettlement": {
+      "status": "NOT_APPLICABLE",
+      "checked": 0,
+      "failures": []
+    }
+  },
+  "note": "Snapshots are atomic within each database, not across databases. Quiescent mode requires external write pause."
+}

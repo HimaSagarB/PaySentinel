@@ -1,0 +1,143 @@
+package io.paysentinel.checkout;
+
+import io.paysentinel.identity.*;
+import io.paysentinel.orders.OrderService;
+import io.paysentinel.payments.*;
+import io.paysentinel.platform.*;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.OffsetDateTime;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/v1")
+class CheckoutController {
+    private final JdbcTemplate jdbc;
+    private final OrderService orders;
+    private final PaymentStore payments;
+    private final PaymentService service;
+    private final String frontend;
+    private final Audit audit;
+
+    CheckoutController(
+            JdbcTemplate jdbc,
+            OrderService orders,
+            PaymentStore payments,
+            PaymentService service,
+            Audit audit,
+            @Value("${app.frontend.url:http://127.0.0.1:5173}") String frontend) {
+        this.jdbc = jdbc;
+        this.orders = orders;
+        this.payments = payments;
+        this.service = service;
+        this.frontend = frontend;
+        this.audit = audit;
+    }
+
+    record Session(UUID id, String checkoutUrl, OffsetDateTime expiresAt) {}
+
+    record Scope(UUID merchant, UUID order) {}
+
+    record Checkout(
+            OrderService.OrderView order,
+            String businessName,
+            List<PaymentStore.Payment> payments) {}
+
+    record Pay(
+            @NotNull @Pattern(regexp = "UPI|CARD") String method,
+            @NotBlank @Size(max = 40) String instrument) {}
+
+    @PostMapping("/orders/{id}/checkout-sessions")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    Session create(@AuthenticationPrincipal MerchantPrincipal p, @PathVariable UUID id) {
+        var order = orders.find(id, p.merchantId(), true);
+        if (!Set.of("CREATED", "PAYMENT_PENDING").contains(order.status())
+                || !order.expiresAt().isAfter(OffsetDateTime.now()))
+            throw ApiException.conflict("Order is no longer payable");
+        String token = Secrets.token();
+        var session = UUID.randomUUID();
+        var expiry = OffsetDateTime.now().plusMinutes(15);
+        if (order.expiresAt().isBefore(expiry)) expiry = order.expiresAt();
+        jdbc.update(
+                "INSERT INTO checkout_sessions(id,merchant_id,order_id,token_hash,expires_at)"
+                        + " VALUES (?,?,?,?,?)",
+                session,
+                p.merchantId(),
+                id,
+                Secrets.hash(token),
+                expiry);
+        audit.record(p.merchantId(), p.userId(), "checkout.created", session);
+        return new Session(session, frontend + "/checkout#token=" + token, expiry);
+    }
+
+    @GetMapping("/checkout")
+    Checkout view(@RequestHeader("X-Checkout-Token") String token) {
+        var s = scope(token);
+        var order = orders.find(s.order(), s.merchant(), false);
+        return new Checkout(
+                order,
+                jdbc.queryForObject(
+                        "SELECT business_name FROM merchants WHERE id=?",
+                        String.class,
+                        s.merchant()),
+                payments.forOrder(s.order(), s.merchant()));
+    }
+
+    @PostMapping("/checkout/payments")
+    ResponseEntity<PaymentStore.Payment> pay(
+            jakarta.servlet.http.HttpServletRequest request,
+            @RequestHeader("X-Checkout-Token") String token,
+            @RequestHeader("Idempotency-Key") String key,
+            @Valid @RequestBody Pay req) {
+        var s = scope(token);
+        return result(
+                service.pay(
+                        s.merchant(),
+                        s.order(),
+                        req.method(),
+                        req.instrument(),
+                        key,
+                        request.getRemoteAddr()));
+    }
+
+    @PostMapping("/checkout/payments/{id}/recheck")
+    ResponseEntity<PaymentStore.Payment> recheck(
+            @RequestHeader("X-Checkout-Token") String token, @PathVariable UUID id) {
+        var s = scope(token);
+        var payment = payments.find(id, s.merchant());
+        if (!payment.orderId().equals(s.order())) throw ApiException.missing();
+        return result(service.recheck(s.merchant(), id));
+    }
+
+    private ResponseEntity<PaymentStore.Payment> result(PaymentStore.Payment p) {
+        return ResponseEntity.status(
+                        Set.of("UNKNOWN", "PROCESSING", "CAPTURE_PENDING").contains(p.state())
+                                ? 202
+                                : 200)
+                .body(p);
+    }
+
+    private Scope scope(String token) {
+        if (token.length() > 100) throw ApiException.missing();
+        var rows =
+                jdbc.query(
+                        "SELECT cs.merchant_id,cs.order_id FROM checkout_sessions cs JOIN merchants"
+                                + " m ON m.id=cs.merchant_id WHERE cs.token_hash=? AND"
+                                + " cs.expires_at>now() AND m.status='ACTIVE'",
+                        (rs, n) ->
+                                new Scope(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)),
+                        Secrets.hash(token));
+        if (rows.isEmpty()) throw ApiException.missing();
+        return rows.getFirst();
+    }
+}

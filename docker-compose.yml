@@ -1,0 +1,259 @@
+name: paysentinel
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-paysentinel}
+      POSTGRES_USER: ${POSTGRES_USER:-paysentinel_migrator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-migration-only}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-54329}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  provider-db:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: provider_alpha
+      POSTGRES_USER: provider_alpha
+      POSTGRES_PASSWORD: ${PROVIDER_DATABASE_PASSWORD:-local-provider-only}
+    ports:
+      - "127.0.0.1:${PROVIDER_ALPHA_DB_PORT:-54330}:5432"
+    volumes:
+      - provider_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U provider_alpha -d provider_alpha"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  beta-db:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: provider_beta
+      POSTGRES_USER: provider_beta
+      POSTGRES_PASSWORD: ${BETA_DATABASE_PASSWORD:-local-beta-only}
+    ports:
+      - "127.0.0.1:${PROVIDER_BETA_DB_PORT:-54331}:5432"
+    volumes:
+      - beta_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U provider_beta -d provider_beta"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  gamma-db:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: provider_gamma
+      POSTGRES_USER: provider_gamma
+      POSTGRES_PASSWORD: ${GAMMA_DATABASE_PASSWORD:-local-gamma-only}
+    ports:
+      - "127.0.0.1:${PROVIDER_GAMMA_DB_PORT:-54332}:5432"
+    volumes:
+      - gamma_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U provider_gamma -d provider_gamma"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  provider-alpha:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/provider-simulator.Dockerfile
+    environment:
+      PROVIDER_DATABASE_URL: jdbc:postgresql://provider-db:5432/provider_alpha
+      PROVIDER_DATABASE_PASSWORD: ${PROVIDER_DATABASE_PASSWORD:-local-provider-only}
+      PROVIDER_TOKEN: ${PROVIDER_TOKEN:-local-provider-service-token-change-before-deploy}
+      PROVIDER_BIND_ADDRESS: 0.0.0.0
+    ports:
+      - "127.0.0.1:${PROVIDER_ALPHA_PORT:-8081}:8081"
+    depends_on:
+      provider-db:
+        condition: service_healthy
+  provider-beta:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/provider-simulator.Dockerfile
+    environment:
+      PROVIDER_NAME: BETA
+      PROVIDER_DATABASE_URL: jdbc:postgresql://beta-db:5432/provider_beta
+      PROVIDER_DATABASE_USER: provider_beta
+      PROVIDER_DATABASE_PASSWORD: ${BETA_DATABASE_PASSWORD:-local-beta-only}
+      PROVIDER_TOKEN: ${PROVIDER_TOKEN:-local-provider-service-token-change-before-deploy}
+      PROVIDER_BIND_ADDRESS: 0.0.0.0
+      PROVIDER_PORT: 8082
+    ports:
+      - "127.0.0.1:${PROVIDER_BETA_PORT:-8082}:8082"
+    depends_on:
+      beta-db:
+        condition: service_healthy
+  provider-gamma:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/provider-simulator.Dockerfile
+    environment:
+      PROVIDER_NAME: GAMMA
+      PROVIDER_DATABASE_URL: jdbc:postgresql://gamma-db:5432/provider_gamma
+      PROVIDER_DATABASE_USER: provider_gamma
+      PROVIDER_DATABASE_PASSWORD: ${GAMMA_DATABASE_PASSWORD:-local-gamma-only}
+      PROVIDER_TOKEN: ${PROVIDER_TOKEN:-local-provider-service-token-change-before-deploy}
+      PROVIDER_BIND_ADDRESS: 0.0.0.0
+      PROVIDER_PORT: 8083
+    ports:
+      - "127.0.0.1:${PROVIDER_GAMMA_PORT:-8083}:8083"
+    depends_on:
+      gamma-db:
+        condition: service_healthy
+  redis:
+    image: redis:7.4.12-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-63799}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  lab-receiver:
+    profiles: ["lab"]
+    image: python:3.13-alpine
+    command: ["python", "/app/receiver.py"]
+    volumes:
+      - ./experiments/receiver.py:/app/receiver.py:ro
+    ports:
+      - "127.0.0.1:${LAB_RECEIVER_PORT:-8088}:8088"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  toxiproxy:
+    profiles: ["lab"]
+    image: ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa
+    ports:
+      - "127.0.0.1:${TOXIPROXY_API_PORT:-8474}:8474"
+  kafka:
+    image: apache/kafka:4.1.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://127.0.0.1:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    ports:
+      - "127.0.0.1:${KAFKA_HOST_PORT:-9094}:9094"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  payment-core:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/payment-core.Dockerfile
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-paysentinel}
+      DATABASE_USER: paysentinel_app
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-local-app-only}
+      SPRING_FLYWAY_USER: ${POSTGRES_USER:-paysentinel_migrator}
+      SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:-local-migration-only}
+      PROVIDER_URL: ${LAB_ALPHA_PROVIDER_URL:-http://provider-alpha:8081}
+      BETA_PROVIDER_URL: http://provider-beta:8082
+      GAMMA_PROVIDER_URL: http://provider-gamma:8083
+      ROUTING_HEALTH_POLL_ENABLED: "true"
+      RISK_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      PROVIDER_TOKEN: ${PROVIDER_TOKEN:-local-provider-service-token-change-before-deploy}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      RELIABILITY_ENABLED: "true"
+      SETTLEMENT_SCHEDULES_ENABLED: "true"
+      WEBHOOK_ENCRYPTION_KEY: ${WEBHOOK_ENCRYPTION_KEY:-local-synthetic-webhook-key-32b!!}
+      WEBHOOK_ALLOW_LOOPBACK: ${WEBHOOK_ALLOW_LOOPBACK:-false}
+      WEBHOOK_LAB_RECEIVER_ALLOWED: ${WEBHOOK_LAB_RECEIVER_ALLOWED:-false}
+      SERVER_ADDRESS: 0.0.0.0
+      METRICS_SCRAPE_TOKEN: ${METRICS_SCRAPE_TOKEN:-local-synthetic-metrics-token}
+      OTLP_TRACING_ENABLED: ${OTLP_TRACING_ENABLED:-false}
+      OTLP_TRACES_URL: http://tempo:4318/v1/traces
+      LAB_REPORT_DIRECTORY: /app/lab-reports
+    volumes:
+      - ./experiments/reports:/app/lab-reports:ro
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      beta-db:
+        condition: service_healthy
+      gamma-db:
+        condition: service_healthy
+  prometheus:
+    profiles: ["monitor"]
+    image: prom/prometheus:v3.11.2
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+    volumes:
+      - ./${PROMETHEUS_CONFIG_PATH:-infrastructure/observability/prometheus.yml}:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+  tempo:
+    profiles: ["monitor"]
+    image: grafana/tempo:2.9.5
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes:
+      - ./infrastructure/observability/tempo.yml:/etc/tempo.yml:ro
+      - tempo_data:/var/tempo
+    ports:
+      - "127.0.0.1:${TEMPO_PORT:-3200}:3200"
+      - "127.0.0.1:${OTLP_HOST_PORT:-4318}:4318"
+  grafana:
+    profiles: ["monitor"]
+    image: grafana/grafana:12.3.4
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-local-synthetic-grafana-only}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infrastructure/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/observability/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    depends_on: [prometheus, tempo]
+volumes:
+  provider_data:
+  postgres_data:
+  redis_data:
+  kafka_data:
+  beta_data:
+  gamma_data:
+  prometheus_data:
+  grafana_data:
+  tempo_data:
