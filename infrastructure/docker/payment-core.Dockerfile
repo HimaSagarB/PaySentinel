@@ -1,7 +1,7 @@
-FROM eclipse-temurin:21.0.9_10-jdk-alpine AS build
+FROM maven:3.10.2-eclipse-temurin-21-alpine AS build
 WORKDIR /workspace
 COPY backend/ .
-RUN ./mvnw -B -ntp -DskipTests package
+RUN mvn -B -ntp -DskipTests package
 
 FROM eclipse-temurin:21.0.9_10-jre-alpine
 RUN addgroup -S paysentinel && adduser -S paysentinel -G paysentinel
