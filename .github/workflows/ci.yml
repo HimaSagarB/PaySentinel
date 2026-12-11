@@ -68,7 +68,29 @@ jobs:
           done
           docker compose --profile app logs --tail=100
           exit 1
+      - name: Wait for independent providers
+        run: |
+          for port in 8081 8082 8083; do
+            ready=false
+            for attempt in $(seq 1 60); do
+              status=$(curl --silent --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:${port}/actuator/health/readiness" || true)
+              if [ "$status" = 403 ]; then ready=true; break; fi
+              sleep 2
+            done
+            if [ "$ready" != true ]; then
+              docker compose --profile app logs --tail=100
+              exit 1
+            fi
+          done
+          sleep 6
       - run: make test-e2e
+      - name: Preserve browser failure trace
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure
+          path: frontend/test-results/
+          if-no-files-found: ignore
       - name: Service diagnostics on failure
         if: failure()
         run: docker compose --profile app logs --tail=80
