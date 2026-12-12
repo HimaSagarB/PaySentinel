@@ -1,10 +1,10 @@
 # PaySentinel project status
 
-Updated: 2026-12-11. Authoritative scope: [master specification](docs/MASTER_SPECIFICATION.md).
+Updated: 2026-12-12. Authoritative scope: [master specification](docs/MASTER_SPECIFICATION.md).
 
 ## Current phase
 
-**Phases 0 through 8 meet their documented local acceptance criteria.** Phase 9 CI, diagrams, demo and deployment preparation is in progress. The public GitHub portfolio is the default completion target. An optional live deployment would still need fresh scans, cloud network validation and an approved hosting budget.
+**The public GitHub portfolio and local synthetic demo are complete.** Phases 0 through 8 meet their documented local acceptance criteria, and the Phase 9 GitHub CI, diagrams, demo guide and deployment preparation are verified. The broader master specification and a public deployment remain unfinished; see the limitations and gates below.
 
 ## Milestones and outstanding scope
 
@@ -19,7 +19,7 @@ Updated: 2026-12-11. Authoritative scope: [master specification](docs/MASTER_SPE
 | 6 Reliability laboratory | Acceptance complete | All 15 required scenarios plus network interruption and differential reference, isolated runs, independent 12-invariant verification, bounded controls, reports/replay |
 | 7 Interfaces/observability | Acceptance complete | Tenant-scoped overview, payments search/export/trace, finance and engineering controls, bounded lab interface, role visibility, Prometheus, six Grafana dashboards and distributed tracing |
 | 8 Hardening/benchmarks | Local acceptance complete | Security/tenant regression, seeded jqwik properties, Playwright merchant journey, npm/OSV dependency review, bounded k6 workloads, raw results and bottleneck analysis. Public deployment blockers remain. |
-| 9 Deployment/portfolio | In progress | Local CI workflow, supported Spring upgrade, DNS-pinned webhooks, HTTPS image/Compose configuration, diagrams, demo and interview guide prepared; GitHub execution, fresh scans and optional live deployment remains |
+| 9 Deployment/portfolio | Portfolio complete; live deployment pending | GitHub CI passes backend, frontend, browser and critical image scans; supported Spring upgrade, DNS-pinned webhooks, HTTPS image/Compose configuration, diagrams, demo and interview guide are prepared. Fresh resolved dependency review and live-host validation remain. |
 
 All detailed requirements in master specification sections 9–53 remain applicable. This table groups them; it does not defer or remove them from scope. P2 enhancements remain pending after P0/P1. Paid cloud resources require explicit approval under the specification.
 
@@ -150,7 +150,7 @@ Capture ledger posting and durable outbox storage are implemented in Phase 2. Ou
 
 ## Known limitations
 
-Positive merchant credit/prefund limits and compensating correction approvals remain outstanding Phase 3 enhancements. Application-level DNS pinning and the Spring 4.2/Framework 7.1 migration passed local tests; host egress policy, fresh scans and cloud validation still block public deployment. The provider and gateway databases do not share an atomic snapshot; independent provider checks require quiescent writes. The 1,000-request laboratory storm is a local socket-level correctness workload, not a production capacity benchmark. Phase 1 captures are excluded from the current book. Provider schema/runtime role separation is pending. Browser automation covers one merchant journey; full role-based E2E, responsive and sustained-load coverage remain unverified. Cloud deployment, image scanning, password reset/email verification and Swagger UI are pending. Expired auth-session and rate-counter cleanup is implemented and verified locally.
+Positive merchant credit/prefund limits and compensating correction approvals remain outstanding Phase 3 enhancements. Application-level DNS pinning and the Spring 4.2/Framework 7.1 migration passed local tests; host egress policy, a fresh resolved dependency scan and cloud validation still block public deployment. The provider and gateway databases do not share an atomic snapshot; independent provider checks require quiescent writes. The 1,000-request laboratory storm is a local socket-level correctness workload, not a production capacity benchmark. Phase 1 captures are excluded from the current book. Provider schema/runtime role separation is pending. Browser automation covers one merchant journey; full role-based E2E, responsive and sustained-load coverage remain unverified. Critical-severity CI image scans pass with the documented [Tomcat cluster exception](SECURITY.md); this does not certify production security. Cloud deployment, password reset/email verification and Swagger UI are pending. Expired auth-session and rate-counter cleanup is implemented and verified locally.
 
 ## Architectural decisions
 
@@ -158,12 +158,12 @@ See [ADR 0001](docs/adr/0001-foundation.md), [accounting policy](docs/architectu
 
 ## Next steps
 
-Validate Phase 9 CI and image scans on GitHub. Keep the prepared live deployment plan optional until a no-cost or approved hosting path and host egress review are available. Complete the remaining Phase 3 enhancements before claiming the broader master specification is finished. The initial project is pushed to [GitHub](https://github.com/HimaSagarB/PaySentinel); verify the latest Actions run before marking CI complete.
+The [GitHub CI run](https://github.com/HimaSagarB/PaySentinel/actions/runs/48998741309) passed all four jobs. Keep the prepared live deployment plan optional until a no-cost or approved hosting path and host egress review are available. Complete the remaining Phase 3 enhancements before claiming the broader master specification is finished.
 
 ## Phase 9 preparation evidence
 
-The [CI workflow](.github/workflows/ci.yml), [architecture diagrams](docs/architecture/DIAGRAMS.md), [decision matrix](docs/architecture/DECISIONS.md), [demo guide](docs/DEMO.md), [interview guide](docs/INTERVIEW.md), [browser screenshots](docs/images/) and [deployment runbook](docs/deployment/README.md) are present locally. The frontend lint/build passed after these changes. GitHub Actions, container image scans, cloud backups, HTTPS and live deployment are not yet verified; [Phase 9 verification](docs/verification/PHASE9.md) tracks the gate.
+The [CI workflow](.github/workflows/ci.yml), [architecture diagrams](docs/architecture/DIAGRAMS.md), [decision matrix](docs/architecture/DECISIONS.md), [demo guide](docs/DEMO.md), [interview guide](docs/INTERVIEW.md), [browser screenshots](docs/images/) and [deployment runbook](docs/deployment/README.md) are in the public repository. GitHub Actions passed backend, frontend, browser and image jobs. Cloud backups, public HTTPS and live deployment have not been verified; [Phase 9 verification](docs/verification/PHASE9.md) tracks those gates.
 
 ## Phase 9 security and packaging update
 
-Spring Boot 4.2 / Framework 7.1 migration and auth retention passed **56 backend tests** (17 unit/property, 39 integration). Webhook connections now pin validated DNS addresses and focused security tests passed. The Caddy frontend image and all backend images built; the cloud Compose configuration exposes only ports 80/443. The upgraded local browser journey passed, and the independent checker passed all 19 applicable checks. Four local database archives passed checksum/structure checks and a disposable restore drill. See [Phase 9 verification](docs/verification/PHASE9.md). A fresh OSV inventory check was rejected by automatic approval review because it would disclose this private project’s dependency list; no new advisory result is claimed. Cloud resources have not been created.
+Spring Boot 4.2 / Framework 7.1 migration and auth retention passed **56 backend tests** (17 unit/property, 39 integration). Webhook connections now pin validated DNS addresses and focused security tests passed. The Caddy frontend image and all backend images built; the cloud Compose configuration exposes only ports 80/443. The upgraded local and GitHub CI browser journeys passed, and the independent checker passed all 19 applicable checks. Four local database archives passed checksum/structure checks and a disposable restore drill. See [Phase 9 verification](docs/verification/PHASE9.md). A fresh OSV inventory check was rejected by automatic approval review when the project was private; no new resolved dependency advisory result is claimed. Cloud resources have not been created.
