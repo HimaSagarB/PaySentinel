@@ -22,8 +22,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
       - name: Unit, property and container integration tests
-        run: ./scripts/mvn.sh -B -ntp verify
+        run: mvn -B -ntp -f backend/pom.xml verify
       - name: Share verified backend packages
         uses: actions/upload-artifact@v4
         with:
