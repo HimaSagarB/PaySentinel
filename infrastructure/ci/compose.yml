@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: infrastructure/docker/payment-core.runtime.Dockerfile
+    environment:
+      ROUTING_HEALTH_POLL_ENABLED: "false"
   provider-alpha:
     build:
       context: .
