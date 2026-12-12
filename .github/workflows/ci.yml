@@ -24,6 +24,14 @@ jobs:
           java-version: '21'
       - name: Unit, property and container integration tests
         run: ./scripts/mvn.sh -B -ntp verify
+      - name: Share verified backend packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-packages
+          path: |
+            backend/payment-core/target/payment-core-0.1.0-SNAPSHOT.jar
+            backend/provider-simulator/target/provider-simulator-0.1.0-SNAPSHOT-exec.jar
+          if-no-files-found: error
 
   frontend:
     runs-on: ubuntu-24.04
@@ -42,14 +50,17 @@ jobs:
       - run: npm audit --prefix frontend --audit-level=high
 
   browser:
+    needs: backend
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      COMPOSE_FILE: docker-compose.yml:infrastructure/ci/compose.yml
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: '21'
+          name: backend-packages
+          path: backend
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
@@ -99,20 +110,29 @@ jobs:
         run: docker compose --profile app down --remove-orphans
 
   images:
+    needs: backend
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-packages
+          path: backend
       - run: docker compose --profile app --profile monitor config --quiet
-      - run: docker build -f infrastructure/docker/payment-core.Dockerfile -t paysentinel/payment-core:ci .
-      - run: docker build -f infrastructure/docker/provider-simulator.Dockerfile -t paysentinel/provider-simulator:ci .
+      - run: docker build -f infrastructure/docker/payment-core.runtime.Dockerfile -t paysentinel/payment-core:ci .
+      - run: docker build -f infrastructure/docker/provider-simulator.runtime.Dockerfile -t paysentinel/provider-simulator:ci .
       - name: Scan gateway image
         uses: anchore/scan-action@v7.4.3
         with:
           image: paysentinel/payment-core:ci
           severity-cutoff: critical
+          output-format: table
+          config: .grype.yaml
       - name: Scan provider image
         uses: anchore/scan-action@v7.4.3
         with:
           image: paysentinel/provider-simulator:ci
           severity-cutoff: critical
+          output-format: table
+          config: .grype.yaml

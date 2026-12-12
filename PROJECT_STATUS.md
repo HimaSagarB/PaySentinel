@@ -158,7 +158,7 @@ See [ADR 0001](docs/adr/0001-foundation.md), [accounting policy](docs/architectu
 
 ## Next steps
 
-Validate Phase 9 CI and image scans on GitHub. Keep the prepared live deployment plan optional until a no-cost or approved hosting path and host egress review are available. Complete the remaining Phase 3 enhancements before claiming the broader master specification is finished. The GitHub push is deferred until the end at the user's request.
+Validate Phase 9 CI and image scans on GitHub. Keep the prepared live deployment plan optional until a no-cost or approved hosting path and host egress review are available. Complete the remaining Phase 3 enhancements before claiming the broader master specification is finished. The initial project is pushed to [GitHub](https://github.com/HimaSagarB/PaySentinel); verify the latest Actions run before marking CI complete.
 
 ## Phase 9 preparation evidence
 

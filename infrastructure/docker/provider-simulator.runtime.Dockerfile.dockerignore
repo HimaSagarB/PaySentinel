@@ -1,0 +1,5 @@
+**
+!backend
+!backend/provider-simulator
+!backend/provider-simulator/target
+!backend/provider-simulator/target/provider-simulator-0.1.0-SNAPSHOT-exec.jar

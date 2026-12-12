@@ -1,0 +1,6 @@
+ignore:
+  - vulnerability: CVE-2026-133325
+    package:
+      name: tomcat-embed-core
+      version: 11.0.29
+    reason: "Tomcat cluster TLS-PSK is not configured or used by either standalone PaySentinel service; review when Tomcat 11.0.30 is released."

@@ -33,4 +33,4 @@ Follow the [prerequisites and local start](../README.md#prerequisites). Use `mak
 
 ## Phase 9 package
 
-[CI workflow](../.github/workflows/ci.yml) checks backend, frontend, browser and container builds; it has not run on GitHub yet. [Deployment plan](deployment/README.md) lists required security work, cost approval, backups and cleanup before any public VM. [Architecture diagrams](architecture/DIAGRAMS.md) and [decision records](architecture/DECISIONS.md) explain the design. The repository remains local pending the final GitHub push requested by the owner.
+[CI workflow](../.github/workflows/ci.yml) checks backend, frontend, browser and container builds; it has run on GitHub; the latest CI result is available on the [Actions page](https://github.com/HimaSagarB/PaySentinel/actions). [Deployment plan](deployment/README.md) lists required security work, cost approval, backups and cleanup before any public VM. [Architecture diagrams](architecture/DIAGRAMS.md) and [decision records](architecture/DECISIONS.md) explain the design. The [public repository](https://github.com/HimaSagarB/PaySentinel) is the portfolio deliverable; live hosting is optional.

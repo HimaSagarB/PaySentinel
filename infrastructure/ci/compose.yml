@@ -1,0 +1,17 @@
+services:
+  payment-core:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/payment-core.runtime.Dockerfile
+  provider-alpha:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/provider-simulator.runtime.Dockerfile
+  provider-beta:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/provider-simulator.runtime.Dockerfile
+  provider-gamma:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/provider-simulator.runtime.Dockerfile

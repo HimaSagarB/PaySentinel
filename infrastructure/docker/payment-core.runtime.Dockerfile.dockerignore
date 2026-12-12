@@ -1,0 +1,5 @@
+**
+!backend
+!backend/payment-core
+!backend/payment-core/target
+!backend/payment-core/target/payment-core-0.1.0-SNAPSHOT.jar
