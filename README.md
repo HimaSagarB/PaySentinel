@@ -99,3 +99,5 @@ The repository includes a [HTTPS Compose override and deployment runbook](docs/d
 **Portfolio status:** complete as a reproducible local project with public GitHub CI. This is not a production payment service. Positive merchant credit limits and correction approvals remain master-specification enhancements; provider database privilege separation, host-level webhook egress controls and a fresh resolved dependency advisory review remain public-deployment work. Image scanning has a narrowly documented [Tomcat clustering exception](SECURITY.md). See [project status](PROJECT_STATUS.md) and [security limits](SECURITY.md) before making broader claims.
 
 [Demo guide](docs/DEMO.md) · [Portfolio walkthrough](docs/PORTFOLIO.md) · [Engineering decisions](docs/architecture/DECISIONS.md) · [API contract](docs/api/openapi.json) · [Deployment plan](docs/deployment/README.md) · [Interview guide](docs/INTERVIEW.md) · [Master specification](docs/MASTER_SPECIFICATION.md)
+
+**Hackathon proposal:** [PaySentinel AI and proposed AML architecture](docs/hackathon/PROPOSED_AI_AML.md). The AML layer is a future extension; it is not part of the verified implementation above.
