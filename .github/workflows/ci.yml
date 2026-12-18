@@ -59,7 +59,7 @@ jobs:
       COMPOSE_FILE: docker-compose.yml:infrastructure/ci/compose.yml
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: backend-packages
           path: backend
@@ -118,7 +118,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: backend-packages
           path: backend
