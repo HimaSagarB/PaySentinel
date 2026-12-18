@@ -27,13 +27,14 @@ class CheckoutController {
     private final PaymentService service;
     private final String frontend;
     private final Audit audit;
+    private final Intelligence ai;
 
     CheckoutController(
             JdbcTemplate jdbc,
             OrderService orders,
             PaymentStore payments,
             PaymentService service,
-            Audit audit,
+            Audit audit, Intelligence ai,
             @Value("${app.frontend.url:http://127.0.0.1:5173}") String frontend) {
         this.jdbc = jdbc;
         this.orders = orders;
@@ -41,6 +42,7 @@ class CheckoutController {
         this.service = service;
         this.frontend = frontend;
         this.audit = audit;
+        this.ai = ai;
     }
 
     record Session(UUID id, String checkoutUrl, OffsetDateTime expiresAt) {}
@@ -91,6 +93,34 @@ class CheckoutController {
                         String.class,
                         s.merchant()),
                 payments.forOrder(s.order(), s.merchant()));
+    }
+
+    @PostMapping("/checkout/payments/{id}/advice")
+    @Transactional
+    Map<String,Object> advice(@RequestHeader("X-Checkout-Token") String token, @PathVariable UUID id) {
+        var s = scope(token);
+        var order = orders.find(s.order(), s.merchant(), true);
+        var history = payments.forOrder(s.order(), s.merchant());
+        if (!order.status().equals("CREATED") || !order.expiresAt().isAfter(OffsetDateTime.now())
+                || history.isEmpty() || !history.getFirst().id().equals(id)
+                || history.stream().anyMatch(p -> !p.state().equals("FAILED")))
+            throw ApiException.conflict("Only the latest definitive failure is eligible");
+        if (!ai.ready()) return Map.of("recommendation","MANUAL","model","rules");
+        var last = history.getFirst();
+        double health = jdbc.queryForObject("""
+            SELECT (count(*) FILTER(WHERE state='CAPTURED')+3.0)/(count(*)+5)
+            FROM (SELECT state FROM payments WHERE merchant_id=? AND method=?
+                  AND state IN ('FAILED','CAPTURED') AND created_at>=now()-interval '1 hour'
+                  ORDER BY created_at DESC LIMIT 100) recent
+            """,Double.class,s.merchant(),last.method());
+        double[] scores = ai.rank(health,last.amountPaise(),history.size(),last.method());
+        String choice = history.size() >= 4 || scores[2] >= Math.max(scores[0],scores[1]) ?
+                "STOP" : scores[1] > scores[0] ? "SWITCH" : "WAIT";
+        jdbc.update("""
+            INSERT INTO recovery_advice(payment_id,model,health,attempts,retry,alternative,organic,recommendation)
+            VALUES (?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING
+            """,id,ai.version(),health,history.size(),scores[0],scores[1],scores[2],choice);
+        return jdbc.queryForMap("SELECT * FROM recovery_advice WHERE payment_id=?",id);
     }
 
     @PostMapping("/checkout/payments")
