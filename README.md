@@ -1,4 +1,8 @@
-# PaySentinel
+# PaySentinel AI
+
+**PaytmKaro finale** — [Case study and results](docs/hackathon/FINALE.md) · [Demo scripts](docs/hackathon/SHOW.md)
+
+For the standalone synthetic lab run **npm ci** followed by **npm run offline** in frontend. Open dist/PaySentinel.html locally. For persisted checkout follow the full-stack instructions below. Open Intelligence for recovery metrics. Only FINANCE users can review cases. The CI history below describes the original platform.
 
 [![PaySentinel CI](https://github.com/HimaSagarB/PaySentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/HimaSagarB/PaySentinel/actions/workflows/ci.yml)
 

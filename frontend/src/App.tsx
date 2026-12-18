@@ -96,7 +96,16 @@ function MerchantWorkspace() {
           PaySentinel<span>LAB</span>
         </Link>
         <p className="nav-label">PAY SENTINEL AI</p>
-<nav><NavLink to="/intelligence"><ShieldCheck size={17}/>Intelligence</NavLink><NavLink to="/demo"><LayoutDashboard size={17}/>Demo center</NavLink></nav>
+        <nav>
+          <NavLink to="/intelligence">
+            <ShieldCheck size={17} />
+            Intelligence
+          </NavLink>
+          <NavLink to="/demo">
+            <LayoutDashboard size={17} />
+            Demo center
+          </NavLink>
+        </nav>
         {merchant && (
           <nav>
             <NavLink to="/overview">
@@ -135,15 +144,38 @@ function MerchantWorkspace() {
         )}
         {(finance || auditor) && (
           <nav>
-            {!merchant && <><NavLink to="/overview"><LayoutDashboard size={17} />Overview</NavLink><NavLink to="/payments"><WalletCards size={17} />Payments</NavLink><NavLink to="/ledger"><Landmark size={17} />Ledger</NavLink></>}
-            {finance && <>
-            <NavLink to="/operations">
-              <ScanSearch size={17} />
-              Operations
-            </NavLink>
-            <NavLink to="/risk"><ShieldAlert size={17} />Risk controls</NavLink>
-            <NavLink to="/audit"><ScrollText size={17} />Audit logs</NavLink>
-            </>}
+            {!merchant && (
+              <>
+                <NavLink to="/overview">
+                  <LayoutDashboard size={17} />
+                  Overview
+                </NavLink>
+                <NavLink to="/payments">
+                  <WalletCards size={17} />
+                  Payments
+                </NavLink>
+                <NavLink to="/ledger">
+                  <Landmark size={17} />
+                  Ledger
+                </NavLink>
+              </>
+            )}
+            {finance && (
+              <>
+                <NavLink to="/operations">
+                  <ScanSearch size={17} />
+                  Operations
+                </NavLink>
+                <NavLink to="/risk">
+                  <ShieldAlert size={17} />
+                  Risk controls
+                </NavLink>
+                <NavLink to="/audit">
+                  <ScrollText size={17} />
+                  Audit logs
+                </NavLink>
+              </>
+            )}
           </nav>
         )}
         {engineer && (
@@ -152,8 +184,14 @@ function MerchantWorkspace() {
               <Activity size={17} />
               Reliability
             </NavLink>
-            <NavLink to="/lab"><FlaskConical size={17} />Reliability lab</NavLink>
-            <NavLink to="/observability"><ChartNoAxesCombined size={17} />Observability</NavLink>
+            <NavLink to="/lab">
+              <FlaskConical size={17} />
+              Reliability lab
+            </NavLink>
+            <NavLink to="/observability">
+              <ChartNoAxesCombined size={17} />
+              Observability
+            </NavLink>
           </nav>
         )}
         <div className="aside-note">
@@ -182,53 +220,74 @@ function MerchantWorkspace() {
         <main>
           <Notice error={logout.error} />
           <Suspense fallback={<Loading />}>
-          {merchant ? (
-            <Routes>
-              <Route path="/" element={<Navigate to="/overview" replace />} />
-              <Route path="/intelligence" element={<Intelligence officer={me.data.roles.includes("FINANCE")} />} />
-<Route path="/overview" element={<Overview />} />
-              <Route path="/orders" element={<Orders />} />
-              <Route path="/payments" element={<Payments />} />
-              <Route path="/ledger" element={<Ledger />} />
-              <Route path="/refunds" element={<Refunds />} />
-              <Route path="/settlements" element={<Settlements />} />
-              {finance && <Route path="/operations" element={<Operations />} />}
-              {finance && <Route path="/risk" element={<RiskControls />} />}
-              {finance && <Route path="/audit" element={<AuditLogs />} />}
-              <Route path="/api-keys" element={<ApiKeys />} />
-              <Route path="/webhooks" element={<Webhooks />} />
-              {engineer && (
-                <Route path="/engineering" element={<Engineering />} />
-              )}
-              {engineer && <Route path="/lab" element={<Lab />} />}
-              {engineer && <Route path="/observability" element={<Observability />} />}
-              <Route path="*" element={<Navigate to="/overview" replace />} />
-            </Routes>
-          ) : finance || auditor ? (
-            <Routes>
-              <Route path="/intelligence" element={<Intelligence officer={me.data.roles.includes("FINANCE")} />} />
-<Route path="/overview" element={<Overview />} />
-              <Route path="/payments" element={<Payments canRecheck={false} />} />
-              <Route path="/ledger" element={<Ledger />} />
-              {engineer && (
-                <Route path="/engineering" element={<Engineering />} />
-              )}
-              {engineer && <Route path="/lab" element={<Lab />} />}
-              {engineer && <Route path="/observability" element={<Observability />} />}
-              {finance && <Route path="/operations" element={<Operations />} />}
-              {finance && <Route path="/risk" element={<RiskControls />} />}
-              {finance && <Route path="/audit" element={<AuditLogs />} />}
-              <Route path="*" element={<Navigate to="/overview" replace />} />
-            </Routes>
-          ) : (
-            <div className="panel">
-              <h2>Read-only account</h2>
-              <p>
-                Merchant write tools are unavailable for your assigned role.
-                Operations and audit interfaces arrive in later phases.
-              </p>
-            </div>
-          )}
+            {merchant ? (
+              <Routes>
+                <Route path="/" element={<Navigate to="/overview" replace />} />
+                <Route
+                  path="/intelligence"
+                  element={
+                    <Intelligence officer={me.data.roles.includes("FINANCE")} />
+                  }
+                />
+                <Route path="/overview" element={<Overview />} />
+                <Route path="/orders" element={<Orders />} />
+                <Route path="/payments" element={<Payments />} />
+                <Route path="/ledger" element={<Ledger />} />
+                <Route path="/refunds" element={<Refunds />} />
+                <Route path="/settlements" element={<Settlements />} />
+                {finance && (
+                  <Route path="/operations" element={<Operations />} />
+                )}
+                {finance && <Route path="/risk" element={<RiskControls />} />}
+                {finance && <Route path="/audit" element={<AuditLogs />} />}
+                <Route path="/api-keys" element={<ApiKeys />} />
+                <Route path="/webhooks" element={<Webhooks />} />
+                {engineer && (
+                  <Route path="/engineering" element={<Engineering />} />
+                )}
+                {engineer && <Route path="/lab" element={<Lab />} />}
+                {engineer && (
+                  <Route path="/observability" element={<Observability />} />
+                )}
+                <Route path="*" element={<Navigate to="/overview" replace />} />
+              </Routes>
+            ) : finance || auditor ? (
+              <Routes>
+                <Route
+                  path="/intelligence"
+                  element={
+                    <Intelligence officer={me.data.roles.includes("FINANCE")} />
+                  }
+                />
+                <Route path="/overview" element={<Overview />} />
+                <Route
+                  path="/payments"
+                  element={<Payments canRecheck={false} />}
+                />
+                <Route path="/ledger" element={<Ledger />} />
+                {engineer && (
+                  <Route path="/engineering" element={<Engineering />} />
+                )}
+                {engineer && <Route path="/lab" element={<Lab />} />}
+                {engineer && (
+                  <Route path="/observability" element={<Observability />} />
+                )}
+                {finance && (
+                  <Route path="/operations" element={<Operations />} />
+                )}
+                {finance && <Route path="/risk" element={<RiskControls />} />}
+                {finance && <Route path="/audit" element={<AuditLogs />} />}
+                <Route path="*" element={<Navigate to="/overview" replace />} />
+              </Routes>
+            ) : (
+              <div className="panel">
+                <h2>Read-only account</h2>
+                <p>
+                  Merchant write tools are unavailable for your assigned role.
+                  Operations and audit interfaces arrive in later phases.
+                </p>
+              </div>
+            )}
           </Suspense>
         </main>
         <footer>
@@ -245,8 +304,15 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/demo" element={<Suspense fallback={<Loading/>}><Demo/></Suspense>} />
-<Route path="/checkout" element={<Checkout />} />
+        <Route
+          path="/demo"
+          element={
+            <Suspense fallback={<Loading />}>
+              <Demo />
+            </Suspense>
+          }
+        />
+        <Route path="/checkout" element={<Checkout />} />
         <Route path="/foundation" element={<Foundation />} />
         <Route path="*" element={<MerchantWorkspace />} />
       </Routes>

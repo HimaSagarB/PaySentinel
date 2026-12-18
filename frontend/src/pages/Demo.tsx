@@ -365,7 +365,11 @@ export default function Demo() {
           <strong>
             PaySentinel <span>AI</span>
           </strong>
-          {location.protocol==="file:"?<small>OFFLINE EDITION</small>:<a href="/">Merchant workspace ↗</a>}
+          {location.protocol === "file:" ? (
+            <small>OFFLINE EDITION</small>
+          ) : (
+            <a href="/">Merchant workspace ↗</a>
+          )}
         </div>
         <header>
           <small>PAYTMKARO / INTERACTIVE LAB</small>

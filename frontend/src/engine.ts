@@ -1,5 +1,9 @@
 import raw from "./model.json?raw";
-const model: { recovery: { base: number; trees: Tree[] }[]; forest: Tree[]; scale: number } = JSON.parse(raw);
+const model: {
+  recovery: { base: number; trees: Tree[] }[];
+  forest: Tree[];
+  scale: number;
+} = JSON.parse(raw);
 type Tree = number | [number, number, Tree, Tree];
 function evaluate(tree: Tree, x: number[], depth = false): number {
   if (typeof tree === "number") return tree;

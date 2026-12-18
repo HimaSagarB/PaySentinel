@@ -1,3 +1,5 @@
+> Historical proposal. See [implemented prototype and evaluation](FINALE.md) for the current scope.
+
 # PaySentinel AI: proposed payment recovery and AML intelligence
 
 **Status: proposal for the Paytm Payments hackathon.** The public PaySentinel repository currently implements synthetic checkout, rule-based provider routing, provider simulation, idempotency, ledger posting, reconciliation, event delivery, basic risk controls and audited review. It does **not** implement AI recovery, an AML model, live KYC integration, sanctions screening, FIU-IND reporting or real-money processing. This document describes the proposed extension and the evidence needed before any live use.
