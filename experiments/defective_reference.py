@@ -6,6 +6,7 @@ without a unique key or transaction spanning the check. The missing outbox and
 refund reservation are deliberate defects whose effects are measured from SQLite.
 """
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, contextmanager
 from pathlib import Path
 import sqlite3
 import threading
@@ -18,10 +19,13 @@ CREATE TABLE refunds(id INTEGER PRIMARY KEY, order_id TEXT, amount_paise INTEGER
 CREATE TABLE outbox(id INTEGER PRIMARY KEY, order_id TEXT, event_type TEXT);
 '''
 
+@contextmanager
 def connect(path):
-    db=sqlite3.connect(path,timeout=30)
-    db.execute('PRAGMA busy_timeout=30000')
-    return db
+    # SQLite's transaction context commits or rolls back but does not close
+    # the handle. Release it before TemporaryDirectory removes the file.
+    with closing(sqlite3.connect(path,timeout=30)) as db, db:
+        db.execute('PRAGMA busy_timeout=30000')
+        yield db
 
 def run(path:Path,count:int):
     if not 2<=count<=1000:raise ValueError('count must be 2..1000')
