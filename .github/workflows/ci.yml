@@ -27,7 +27,7 @@ jobs:
       - name: Unit, property and container integration tests
         run: mvn -B -ntp -f backend/pom.xml verify
       - name: Share verified backend packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-packages
           path: |
@@ -100,7 +100,7 @@ jobs:
       - run: make test-e2e
       - name: Preserve browser failure trace
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-failure
           path: frontend/test-results/
