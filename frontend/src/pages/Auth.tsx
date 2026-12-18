@@ -138,7 +138,8 @@ export default function Auth() {
           </button>
         </p>
         <p className="small muted">
-          Sessions use HttpOnly cookies. Only synthetic payment instruments are
+          <a href="/demo">Explore the AI demo →</a><br/>
+            Sessions use HttpOnly cookies. Only synthetic payment instruments are
           supported.
         </p>
       </section>

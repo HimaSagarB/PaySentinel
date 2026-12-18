@@ -41,6 +41,8 @@ import Settlements from "./pages/Settlements";
 const Operations = lazy(() => import("./pages/Operations"));
 import Webhooks from "./pages/Webhooks";
 const Engineering = lazy(() => import("./pages/Engineering"));
+const Demo = lazy(() => import("./pages/Demo"));
+import Intelligence from "./pages/Intelligence";
 import Overview from "./pages/Overview";
 const Lab = lazy(() => import("./pages/Lab"));
 const RiskControls = lazy(() => import("./pages/RiskControls"));
@@ -93,7 +95,8 @@ function MerchantWorkspace() {
           <ShieldCheck size={28} />
           PaySentinel<span>LAB</span>
         </Link>
-        <p className="nav-label">MERCHANT WORKSPACE</p>
+        <p className="nav-label">PAY SENTINEL AI</p>
+<nav><NavLink to="/intelligence"><ShieldCheck size={17}/>Intelligence</NavLink><NavLink to="/demo"><LayoutDashboard size={17}/>Demo center</NavLink></nav>
         {merchant && (
           <nav>
             <NavLink to="/overview">
@@ -182,7 +185,8 @@ function MerchantWorkspace() {
           {merchant ? (
             <Routes>
               <Route path="/" element={<Navigate to="/overview" replace />} />
-              <Route path="/overview" element={<Overview />} />
+              <Route path="/intelligence" element={<Intelligence officer={me.data.roles.includes("FINANCE")} />} />
+<Route path="/overview" element={<Overview />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/ledger" element={<Ledger />} />
@@ -202,7 +206,8 @@ function MerchantWorkspace() {
             </Routes>
           ) : finance || auditor ? (
             <Routes>
-              <Route path="/overview" element={<Overview />} />
+              <Route path="/intelligence" element={<Intelligence officer={me.data.roles.includes("FINANCE")} />} />
+<Route path="/overview" element={<Overview />} />
               <Route path="/payments" element={<Payments canRecheck={false} />} />
               <Route path="/ledger" element={<Ledger />} />
               {engineer && (
@@ -240,7 +245,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/demo" element={<Suspense fallback={<Loading/>}><Demo/></Suspense>} />
+<Route path="/checkout" element={<Checkout />} />
         <Route path="/foundation" element={<Foundation />} />
         <Route path="*" element={<MerchantWorkspace />} />
       </Routes>

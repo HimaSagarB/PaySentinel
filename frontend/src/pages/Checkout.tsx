@@ -1,3 +1,4 @@
+import { Advisor } from "./Intelligence";
 import { money } from "../utils/format";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -121,10 +122,7 @@ export default function Checkout() {
                 <div className="payment-outcome success-outcome" role="status">
                   <CheckCircle2 size={38} />
                   <h2>Simulated payment captured</h2>
-                  <p>
-                    Provider Alpha has independently recorded the customer
-                    debit.
-                  </p>
+                  <p>The simulated provider recorded the customer debit.</p>
                   <code>{payment.id}</code>
                   <small>Provider reference: {payment.providerReference}</small>
                   {payment.journalId && (
@@ -161,6 +159,13 @@ export default function Checkout() {
                   )}
                   {available ? (
                     <>
+                      {payment?.state === "FAILED" && (
+                        <Advisor
+                          token={token}
+                          payment={payment}
+                          choose={setMethod}
+                        />
+                      )}
                       <h3>Choose a simulated method</h3>
                       <div className="method-picker">
                         <button
@@ -227,7 +232,9 @@ export default function Checkout() {
           )
         )}
       </main>
-      <p className="checkout-footer">Synthetic payment · Provider capture and atomic ledger posting</p>
+      <p className="checkout-footer">
+        Synthetic payment · Provider capture and atomic ledger posting
+      </p>
     </div>
   );
 }

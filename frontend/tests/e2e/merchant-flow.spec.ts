@@ -13,6 +13,8 @@ test("merchant order, hosted checkout and ledger journey", async ({ page }) => {
   await page.getByLabel("Password").fill("SyntheticOnlyPass123!");
   await page.getByRole("button", { name: "Create account and sign in" }).click();
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  const restricted = await page.request.get("/api/v1/operations/intelligence");
+  expect(restricted.status()).toBe(403);
   await page.getByRole("link", { name: "Orders" }).click();
   await page.getByRole("button", { name: "Create order" }).first().click();
   await page.getByLabel("Merchant reference").fill(reference);
@@ -24,28 +26,36 @@ test("merchant order, hosted checkout and ledger journey", async ({ page }) => {
   await row.getByRole("button", { name: "Checkout" }).click();
   await page.getByRole("link", { name: "Open hosted checkout" }).click();
   await expect(page.getByText(reference)).toBeVisible();
-  await page.getByRole("button", { name: /Pay ₹1,200.00 in simulation/ }).click();
+  const pay = page.getByRole("button", { name: /Pay ₹1,200.00 in simulation/ });
+  await page.getByLabel("Synthetic instrument").selectOption("decline");
+  await pay.click();
+  await expect(page.getByText(/RECOVERY AI/)).toBeVisible();
+  await page.getByRole("button",{name:/without paying/}).click();
+  await page.getByLabel("Synthetic instrument").selectOption("success");
+  await pay.click();
   await expect(page.getByRole("heading", { name: "Simulated payment captured" })).toBeVisible();
   await page.getByRole("link", { name: "Return to merchant payments" }).click();
-  await expect(page.getByRole("row").filter({ hasText: reference })).toBeVisible();
-  await page.getByRole("row").filter({ hasText: reference }).getByRole("button", { name: reference }).click();
+  await expect(page.getByRole("row").filter({ hasText: reference }).filter({hasText:/captured/i})).toBeVisible();
+  await page.getByRole("row").filter({ hasText: reference }).filter({hasText:/captured/i}).getByRole("button", { name: reference }).click();
   await expect(page.getByRole("heading", { name: "Transaction inspector" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Posted journals" })).toBeVisible();
   if (capture) {
     mkdirSync("../docs/images", { recursive: true });
     await page.waitForTimeout(2000);
     await page.getByRole("button", { name: "Close" }).click();
-    await page.getByRole("row").filter({ hasText: reference }).getByRole("button", { name: reference }).click();
+    await page.getByRole("row").filter({ hasText: reference }).filter({hasText:/captured/i}).getByRole("button", { name: reference }).click();
     await expect(page.getByRole("heading", { name: "Transaction inspector" })).toBeVisible();
     await page.screenshot({ path: "../docs/images/payment-inspector.png", fullPage: true });
   }
   await page.getByRole("link", { name: "Refunds" }).click();
   await page.getByLabel("Captured payment").selectOption({ index: 1 });
-  await page.getByLabel("Refund amount (INR)").fill("100.00");
+  await page.getByLabel("Refund amount (INR)").fill("500.00");
   await page.getByRole("button", { name: "Request synthetic refund" }).click();
   await expect(page.getByText("SUCCEEDED").first()).toBeVisible();
   await page.getByRole("link", { name: "Ledger" }).click();
   await expect(page.getByRole("heading", { name: /Ledger/i }).first()).toBeVisible();
+  await page.getByRole("link", {name:"Intelligence"}).click();
+  await expect(page.getByText("₹1,200.00").first()).toBeVisible();
   if (capture) {
     await page.getByRole("link", { name: "Overview" }).click();
     await expect(page.getByText("Successful payments")).toBeVisible();

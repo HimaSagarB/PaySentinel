@@ -1,0 +1,179 @@
+.studio {
+  background: #f1f6fc;
+  color: #102c4a;
+  min-height: 100vh;
+  font:
+    16px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  padding: 0 5vw 36px;
+}
+.studio-body {
+  max-width: 1160px;
+  margin: auto;
+}
+.studio .topline,
+.studio .switcher,
+.studio .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studio .topline {
+  padding: 21px 0;
+  font-size: 21px;
+}
+.studio .topline a {
+  font-size: 14px;
+  color: #06578b;
+}
+.studio .topline span {
+  color: #0086b8;
+}
+.studio header {
+  display: block;
+  position: relative;
+  height: auto;
+  border: 0;
+  padding: 32px 4%;
+  background:
+    radial-gradient(circle at 84% 24%, #047eae 0%, transparent 36%),
+    linear-gradient(110deg, #061f43, #063868);
+  border-radius: 22px;
+  color: white;
+}
+.studio header h1 {
+  font-size: clamp(32px, 4.6vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  color: white;
+  margin: 16px 0;
+}
+.studio small,
+.insight small,
+.advice small {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  color: #076794;
+}
+.studio header small,
+.studio header p {
+  color: #a5eaff;
+}
+.studio p,
+.insight p {
+  margin: 14px 0;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.studio h2,
+.insight h2 {
+  font-size: 25px;
+  color: #112d50;
+  margin: 12px 0;
+  letter-spacing: -0.03em;
+}
+.studio .switcher {
+  justify-content: flex-start;
+  padding: 14px 0;
+}
+.studio .switcher button:last-child {
+  margin-left: auto;
+}
+.studio button,
+.advice button,
+.insight button {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: white;
+  color: #154368;
+  border: 1px solid #cadbea;
+  margin: 3px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.studio button:hover,
+.studio button[aria-pressed="true"],
+.studio button.primary {
+  color: white;
+  background: #075482;
+  border-color: #075482;
+}
+.studio button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.studio .split,
+.signals {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 20px;
+}
+.studio section,
+.signals > div,
+.advice {
+  background: white;
+  border: 1px solid #dae6f0;
+  border-radius: 18px;
+  padding: clamp(16px, 2.5vw, 30px);
+  min-width: 0;
+  box-shadow: 0 8px 26px #112c4910;
+}
+.studio label {
+  display: block;
+  margin: 15px 0;
+  font-size: 14px;
+  color: #395a76;
+}
+.studio input:not([type="checkbox"]),
+.studio progress,
+.studio button.row {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  accent-color: #0085b0;
+}
+.studio button.row {
+  display: flex;
+}
+.studio input[type="checkbox"] {
+  width: auto;
+  display: inline;
+}
+.studio progress {
+  height: 16px;
+}
+.studio .event {
+  border-left: 3px solid #009bc0;
+  margin: 8px 0;
+  padding-left: 12px;
+  font-size: 14px;
+}
+.advice {
+  background: #edf8ff;
+  margin: 18px 0;
+  color: #0c3a62;
+}
+.signals {
+  grid-template-columns: repeat(auto-fit, minmax(154px, 1fr));
+}
+.signals strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 12px;
+}
+@media (max-width: 780px) {
+  .studio .split {
+    grid-template-columns: 1fr;
+  }
+  .studio button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .studio .topline {
+    font-size: 17px;
+  }
+}
