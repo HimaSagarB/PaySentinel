@@ -31,6 +31,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 @Testcontainers
+@org.springframework.test.annotation.DirtiesContext
 @SpringBootTest
 @AutoConfigureMockMvc
 class PhaseOneIT {
@@ -129,6 +130,25 @@ class PhaseOneIT {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
     @Autowired JdbcTemplate jdbc;
+    @Autowired io.paysentinel.platform.IntelligenceController intelligence;
+
+    @Test
+    void committedCaptureAndRefundProduceOneCaseAcrossRepeatedProjection() throws Exception {
+        var browser = merchant();
+        UUID merchant = merchantId(browser);
+        UUID payment = UUID.fromString(
+                json(pay(checkout(browser, createOrder(browser)), "upi_success")).get("id").asText());
+        assertThat(refundFlow.create(merchant, payment, 50_000, "success",
+                UUID.randomUUID().toString()).status()).isEqualTo("SUCCEEDED");
+        intelligence.project();
+        intelligence.project();
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM intelligence_events WHERE merchant_id=?",
+                Integer.class, merchant)).isEqualTo(2);
+        assertThat(jdbc.queryForList(
+                "SELECT refunds FROM intelligence_cases WHERE merchant_id=? AND state='OPEN' AND model='PS-1'",
+                Double.class, merchant)).containsExactly(0.5);
+    }
     @Autowired io.paysentinel.identity.AuthRetention authRetention;
 
     @Autowired io.paysentinel.payments.PaymentStore paymentStore;

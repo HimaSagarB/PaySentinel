@@ -25,6 +25,7 @@ import java.util.*;
 import java.util.concurrent.atomic.*;
 
 @Testcontainers
+@org.springframework.test.annotation.DirtiesContext
 @SpringBootTest
 class PhaseFourIT {
     @Container

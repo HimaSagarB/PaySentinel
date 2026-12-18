@@ -20,6 +20,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Testcontainers
+@org.springframework.test.annotation.DirtiesContext
 @SpringBootTest
 @AutoConfigureMockMvc
 class FoundationIT {
@@ -36,7 +37,7 @@ class FoundationIT {
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM flyway_schema_history WHERE success",
                                 Integer.class))
-                .isEqualTo(11);
+                .isEqualTo(12);
         mvc.perform(get("/actuator/health/readiness"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));

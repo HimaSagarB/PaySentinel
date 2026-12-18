@@ -183,7 +183,7 @@ class Lab:
             self.ok('/api/v1/operations/providers/configurations',{'providerCode':item,'enabled':True,'supportedMethods':['UPI','CARD'],'weight':100,'costBasisPoints':100,'priority':{'ALPHA':1,'BETA':2,'GAMMA':3}[item]})
         self.ok('/api/v1/operations/providers/policy',{'strategy':policy,'preferredProvider':code})
     def invariant_report(self,merchant):
-        args=['python3','scripts/check-financial-invariants.py','--quiescent','--merchant-id',merchant]
+        args=[sys.executable,'scripts/check-financial-invariants.py','--quiescent','--merchant-id',merchant]
         result=subprocess.run(args,cwd=ROOT,env=self.env,capture_output=True,text=True,timeout=60)
         require(result.returncode in (0,1),f'Independent checker could not run: {result.stderr[:500]}')
         return json.loads(result.stdout)
