@@ -179,6 +179,9 @@ services:
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-paysentinel}
       DATABASE_USER: paysentinel_app
+      BHARATCODE_API_KEY: ${BHARATCODE_API_KEY:-}
+      BHARATCODE_MODEL: ${BHARATCODE_MODEL:-}
+      BHARATCODE_BASE_URL: ${BHARATCODE_BASE_URL:-https://bharatcode.ai/api/model/v1}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-local-app-only}
       SPRING_FLYWAY_USER: ${POSTGRES_USER:-paysentinel_migrator}
       SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:-local-migration-only}

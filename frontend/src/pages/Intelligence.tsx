@@ -6,6 +6,7 @@ import { money } from "../utils/format";
 import { Notice } from "../components/Common";
 import type { Payment } from "../types";
 import "./intelligence.css";
+import { LlmPanel } from "../components/LlmPanel";
 type Advice = {
   model: string;
   recommendation: string;
@@ -72,6 +73,7 @@ export function Advisor({
           Select {change ? other : payment.method} without paying
         </button>
       )}
+      <LlmPanel key={payment.id} paymentId={payment.id} token={token} />
     </div>
   );
 }
@@ -99,6 +101,7 @@ function Review({ item, refresh }: { item: Case; refresh: () => void }) {
         score
       </h3>
       <code>{item.id}</code>
+      <LlmPanel caseId={item.id} />
       <p>
         24h volume vs previous seven-day average{" "}
         {Number(item.volume).toFixed(2)}× · Refunds {percent(item.refunds)} ·

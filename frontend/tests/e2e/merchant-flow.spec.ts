@@ -64,6 +64,38 @@ test("merchant order, hosted checkout and ledger journey", async ({ page }) => {
   await page.getByLabel("Synthetic instrument").selectOption("decline");
   await pay.click();
   await expect(page.getByText(/RECOVERY AI/)).toBeVisible();
+  // UI contract test with a labeled stub; backend provider integration is tested separately.
+  const checkoutUrl = page.url();
+  await page.route("**/checkout/payments/*/assistant", (route) =>
+    route.fulfill({
+      json: {
+        model: "ui-test-stub",
+        generatedAt: new Date().toISOString(),
+        summary:
+          "Check the recorded failed payment before selecting another method.",
+        findings: [
+          { text: "This is a synthetic estimate.", evidenceIds: ["advice"] },
+        ],
+        questions: [],
+        recommendation: "EXPLAIN",
+        evidence: [
+          {
+            id: "advice",
+            kind: "HISTORICAL_SYNTHETIC_MODEL_ESTIMATE",
+            data: { alternative: 0.72 },
+          },
+        ],
+      },
+    }),
+  );
+  await page.getByLabel("Your question").fill("Why card?");
+  await page.getByRole("button", { name: "Ask AI", exact: true }).click();
+  await expect(page.getByText("This is a synthetic estimate.")).toBeVisible();
+  await page.getByRole("button", { name: "[advice]", exact: true }).click();
+  await expect(
+    page.getByText(/HISTORICAL_SYNTHETIC_MODEL_ESTIMATE/),
+  ).toBeVisible();
+  expect(page.url()).toBe(checkoutUrl); // Source navigation must preserve the checkout token hash.
   await page.getByRole("button", { name: /without paying/ }).click();
   await page.getByLabel("Synthetic instrument").selectOption("success");
   await pay.click();

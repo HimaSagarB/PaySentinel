@@ -26,6 +26,8 @@ For Paytm, multiply the incremental settled value of each method by its contract
 
 ### What runs
 
+The optional backend LLM integration adds finance investigation drafts with saved evidence snapshots and checkout questions grounded in payment state and synthetic recovery advice. Finance can supply a merchant explanation for comparison with records. The assistant has no financial-action tools. Configure the server key and exact model ID using [LLM setup](LLM-SETUP.md). Provider integration tests use a local stub; live BharatCode model quality and compatibility still require credentials and evaluation. The original recorded demo predates this addition.
+
 ```mermaid
 flowchart LR
   Order --> Provider

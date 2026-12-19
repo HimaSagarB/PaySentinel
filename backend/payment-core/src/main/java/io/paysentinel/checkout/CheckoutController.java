@@ -28,13 +28,14 @@ class CheckoutController {
     private final String frontend;
     private final Audit audit;
     private final Intelligence ai;
+    private final LlmAssistant llm;
 
     CheckoutController(
             JdbcTemplate jdbc,
             OrderService orders,
             PaymentStore payments,
             PaymentService service,
-            Audit audit, Intelligence ai,
+            Audit audit, Intelligence ai, LlmAssistant llm,
             @Value("${app.frontend.url:http://127.0.0.1:5173}") String frontend) {
         this.jdbc = jdbc;
         this.orders = orders;
@@ -43,6 +44,7 @@ class CheckoutController {
         this.frontend = frontend;
         this.audit = audit;
         this.ai = ai;
+        this.llm = llm;
     }
 
     record Session(UUID id, String checkoutUrl, OffsetDateTime expiresAt) {}
@@ -121,6 +123,24 @@ class CheckoutController {
             VALUES (?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING
             """,id,ai.version(),health,history.size(),scores[0],scores[1],scores[2],choice);
         return jdbc.queryForMap("SELECT * FROM recovery_advice WHERE payment_id=?",id);
+    }
+
+    record Question(@NotBlank @Size(max=500) String question) {}
+
+    @PostMapping("/checkout/payments/{id}/assistant")
+    LlmAssistant.Answer explain(@RequestHeader("X-Checkout-Token") String token,
+            @PathVariable UUID id,@Valid @RequestBody Question request) {
+        var s=scope(token);
+        var payment=payments.find(id,s.merchant());
+        if (!payment.orderId().equals(s.order())) throw ApiException.missing();
+        var evidence=new ArrayList<LlmAssistant.Evidence>();
+        evidence.add(new LlmAssistant.Evidence("payment","PAYMENT_SNAPSHOT",Map.of(
+                "id",payment.id(),"state",payment.state(),"method",payment.method(),"amountPaise",payment.amountPaise())));
+        evidence.add(new LlmAssistant.Evidence("safety","APPLICATION_POLICY",
+                "Unresolved payments require original-provider verification before any new attempt. Never promise no bank debit solely from a failed gateway record. All actions require current backend checks and customer confirmation."));
+        var advice=jdbc.queryForList("SELECT model,recommendation,alternative,retry,organic FROM recovery_advice WHERE payment_id=?",id);
+        if (!advice.isEmpty()) evidence.add(new LlmAssistant.Evidence("advice","HISTORICAL_SYNTHETIC_MODEL_ESTIMATE",advice.getFirst()));
+        return llm.ask("Explain the payment snapshot and advice, if present, in simple language. Do not authorize an action. Use EXPLAIN as recommendation. Advice is historical; payment status may change after this snapshot.",request.question(),evidence);
     }
 
     @PostMapping("/checkout/payments")

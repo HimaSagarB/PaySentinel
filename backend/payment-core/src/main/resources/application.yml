@@ -106,3 +106,7 @@ app:
     token: ${PROVIDER_TOKEN:local-provider-service-token-change-before-deploy}
   routing:
     health-poll-enabled: ${ROUTING_HEALTH_POLL_ENABLED:false}
+  llm:
+    api-key: ${BHARATCODE_API_KEY:}
+    model: ${BHARATCODE_MODEL:}
+    base-url: ${BHARATCODE_BASE_URL:https://bharatcode.ai/api/model/v1}

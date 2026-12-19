@@ -77,9 +77,26 @@ class PhaseOneIT {
     static int providerPort;
     static int betaPort;
     static int gammaPort;
+    static com.sun.net.httpserver.HttpServer llmStub;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry r) {
+        try {
+            llmStub=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
+            llmStub.createContext("/chat/completions",exchange -> {
+                var m=new ObjectMapper();
+                var body=m.readTree(exchange.getRequestBody());
+                var user=m.readTree(body.path("messages").path(1).path("content").asText());
+                String id=user.path("evidence").path(0).path("id").asText();
+                String content=m.writeValueAsString(Map.of("summary","Synthetic test review.","findings",List.of(Map.of("text","Review the supplied snapshot.","evidenceIds",List.of(id))),"questions",List.of("Is a receipt available?"),"recommendation","REQUEST_INFORMATION"));
+                byte[] response=m.writeValueAsBytes(Map.of("choices",List.of(Map.of("message",Map.of("content",content)))));
+                exchange.sendResponseHeaders(200,response.length);exchange.getResponseBody().write(response);exchange.close();
+            });
+            llmStub.start();
+        } catch(java.io.IOException e) { throw new IllegalStateException(e); }
+        r.add("app.llm.api-key",()->"synthetic-test-key");
+        r.add("app.llm.model",()->"stub-model");
+        r.add("app.llm.base-url",()->"http://127.0.0.1:"+llmStub.getAddress().getPort());
         provider = startProvider(0);
         providerPort = ((ServletWebServerApplicationContext) provider).getWebServer().getPort();
         beta = startProvider(0, betaDb, "BETA");
@@ -122,6 +139,7 @@ class PhaseOneIT {
 
     @AfterAll
     static void shutdown() {
+        if (llmStub != null) llmStub.stop(0);
         if (provider != null) provider.close();
         if (beta != null) beta.close();
         if (gamma != null) gamma.close();
@@ -131,6 +149,34 @@ class PhaseOneIT {
     @Autowired ObjectMapper mapper;
     @Autowired JdbcTemplate jdbc;
     @Autowired io.paysentinel.platform.IntelligenceController intelligence;
+
+    @Test
+    void assistantScopesCheckoutAndPersistsFinanceDraftWithoutChangingPayment() throws Exception {
+        var browser=merchant();
+        var merchant=merchantId(browser);
+        String token=checkout(browser,createOrder(browser));
+        var payment=json(pay(token,"upi_success")).get("id").asText();
+        String path="/api/v1/checkout/payments/"+payment+"/assistant";
+        mvc.perform(post(path).header("X-Checkout-Token",token).contentType("application/json")
+                .content("{\"question\":\"What happened?\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.model").value("stub-model"));
+        String foreignToken=checkout(browser,createOrder(browser));
+        mvc.perform(post(path).header("X-Checkout-Token",foreignToken).contentType("application/json")
+                .content("{\"question\":\"What happened?\"}")).andExpect(status().isNotFound());
+        refundFlow.create(merchant,UUID.fromString(payment),50_000,"success",UUID.randomUUID().toString());
+        intelligence.project();
+        var caseId=jdbc.queryForObject("SELECT id FROM intelligence_cases WHERE merchant_id=?",UUID.class,merchant);
+        String reviewPath="/api/v1/operations/intelligence/"+caseId+"/investigation";
+        assertThat(browser.call("POST",reviewPath,"{}",Map.of()).getResponse().getStatus()).isEqualTo(403);
+        UUID user=UUID.fromString(json(browser.call("GET","/api/v1/auth/me",null,Map.of())).get("userId").asText());
+        jdbc.update("INSERT INTO user_roles(user_id,role) VALUES (?,'FINANCE')",user);
+        var result=browser.call("POST",reviewPath,"{\"explanation\":\"Customer returned an accessory.\"}",Map.of());
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(json(result).get("model").asText()).isEqualTo("stub-model");
+        assertThat(json(browser.call("GET",reviewPath,null,Map.of())).path("result").path("summary").asText()).isEqualTo("Synthetic test review.");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM intelligence_investigations WHERE case_id=?",Integer.class,caseId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT state FROM intelligence_cases WHERE id=?",String.class,caseId)).isEqualTo("OPEN");
+        assertThat(paymentStore.find(UUID.fromString(payment),merchant).state()).isEqualTo("CAPTURED");
+    }
 
     @Test
     void committedCaptureAndRefundProduceOneCaseAcrossRepeatedProjection() throws Exception {
