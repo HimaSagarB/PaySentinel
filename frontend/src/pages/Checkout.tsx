@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { api, post } from "../api/client";
 import { Badge, Loading, Notice } from "../components/Common";
+import { CHECKOUT_COPY, LANG_OPTIONS, stopSpeech, type Lang } from "../utils/i18n";
 import type { Checkout as CheckoutData, Payment } from "../types";
 
 export default function Checkout() {
@@ -19,6 +20,8 @@ export default function Checkout() {
   );
   const [method, setMethod] = useState("UPI");
   const [scenario, setScenario] = useState("success");
+  const [lang, setLang] = useState<Lang>("en");
+  const copy = CHECKOUT_COPY[lang];
   const reservation = useRef<{ content: string; key: string } | undefined>(
     undefined,
   );
@@ -100,12 +103,45 @@ export default function Checkout() {
         ) : (
           query.data && (
             <>
+              <div
+                role="group"
+                aria-label="Checkout language"
+                style={{
+                  display: "flex",
+                  gap: 6,
+                  justifyContent: "flex-end",
+                  marginBottom: 10,
+                }}
+              >
+                {LANG_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    aria-pressed={lang === opt.code}
+                    style={{
+                      padding: "4px 10px",
+                      fontSize: 12,
+                      borderRadius: 999,
+                      border: "1px solid #cadbea",
+                      background: lang === opt.code ? "#075482" : "white",
+                      color: lang === opt.code ? "white" : "#154368",
+                      cursor: "pointer",
+                    }}
+                    onClick={() => {
+                      stopSpeech();
+                      setLang(opt.code);
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
               <div className="checkout-merchant">
                 <div className="merchant-avatar">
                   {query.data.businessName.slice(0, 1).toUpperCase()}
                 </div>
                 <div>
-                  <span className="small muted">PAYING</span>
+                  <span className="small muted">{copy.paying}</span>
                   <h2>{query.data.businessName}</h2>
                 </div>
               </div>
@@ -121,8 +157,8 @@ export default function Checkout() {
               {captured ? (
                 <div className="payment-outcome success-outcome" role="status">
                   <CheckCircle2 size={38} />
-                  <h2>Simulated payment captured</h2>
-                  <p>The simulated provider recorded the customer debit.</p>
+                  <h2>{copy.capturedTitle}</h2>
+                  <p>{copy.capturedBody}</p>
                   <code>{payment.id}</code>
                   <small>Provider reference: {payment.providerReference}</small>
                   {payment.journalId && (
@@ -133,19 +169,15 @@ export default function Checkout() {
               ) : pending ? (
                 <div className="payment-outcome waiting-outcome" role="status">
                   <Badge value={payment.state} />
-                  <h2>Awaiting definitive confirmation</h2>
-                  <p>
-                    A timeout does not mean failure. This order blocks another
-                    debit while its original outcome is unresolved.
-                  </p>
+                  <h2>{copy.pendingTitle}</h2>
+                  <p>{copy.pendingBody}</p>
+                  <p className="small muted">{copy.guardianNote}</p>
                   <button
                     className="primary"
                     disabled={recheck.isPending}
                     onClick={() => recheck.mutate(payment.id)}
                   >
-                    {recheck.isPending
-                      ? "Checking original provider…"
-                      : "Recheck original provider"}
+                    {recheck.isPending ? copy.recheckingBtn : copy.recheckBtn}
                   </button>
                   <code>{payment.id}</code>
                 </div>
@@ -153,8 +185,7 @@ export default function Checkout() {
                 <>
                   {payment?.state === "FAILED" && (
                     <div className="notice danger" role="status">
-                      The provider definitively declined this attempt. You may
-                      select another synthetic instrument and try again.
+                      {copy.failedBanner}
                     </div>
                   )}
                   {available ? (
@@ -164,9 +195,10 @@ export default function Checkout() {
                           token={token}
                           payment={payment}
                           choose={setMethod}
+                          language={lang}
                         />
                       )}
-                      <h3>Choose a simulated method</h3>
+                      <h3>{copy.chooseMethod}</h3>
                       <div className="method-picker">
                         <button
                           className={method === "UPI" ? "selected" : ""}
@@ -223,10 +255,7 @@ export default function Checkout() {
               <Notice error={pay.error ?? recheck.error} />
               <div className="checkout-disclaimer">
                 <ShieldCheck size={16} />
-                <p>
-                  Simulation only. No real money is moved. Do not enter card
-                  numbers, CVVs, UPI PINs or banking credentials.
-                </p>
+                <p>{copy.disclaimer}</p>
               </div>
             </>
           )

@@ -7,6 +7,7 @@ import { Notice } from "../components/Common";
 import type { Payment } from "../types";
 import "./intelligence.css";
 import { LlmPanel } from "../components/LlmPanel";
+import { CHECKOUT_COPY, type Lang } from "../utils/i18n";
 type Advice = {
   model: string;
   recommendation: string;
@@ -21,11 +22,14 @@ export function Advisor({
   payment,
   token,
   choose,
+  language = "en",
 }: {
   payment: Payment;
   token: string;
   choose: (method: string) => void;
+  language?: Lang;
 }) {
+  const copy = CHECKOUT_COPY[language];
   const advice = useQuery({
     queryKey: ["advice", payment.id, token],
     queryFn: () =>
@@ -50,13 +54,7 @@ export function Advisor({
   return (
     <div className="advice">
       <small>RECOVERY AI · {a.model} · SYNTHETIC</small>
-      <h3>
-        {a.recommendation === "STOP"
-          ? "Pause here"
-          : change
-            ? "Try " + other
-            : "Wait before retrying " + payment.method}
-      </h3>
+      <h3>{copy.adviceHeading(a.recommendation, payment.method, other)}</h3>
       <p>
         {a.attempts} failed · {percent(a.health)} recent {payment.method}{" "}
         completion (smoothed)
@@ -73,7 +71,12 @@ export function Advisor({
           Select {change ? other : payment.method} without paying
         </button>
       )}
-      <LlmPanel key={payment.id} paymentId={payment.id} token={token} />
+      <LlmPanel
+        key={payment.id}
+        paymentId={payment.id}
+        token={token}
+        language={language}
+      />
     </div>
   );
 }
@@ -89,11 +92,38 @@ type Case = {
 };
 function Review({ item, refresh }: { item: Case; refresh: () => void }) {
   const [reason, setReason] = useState("");
+  const [packetMsg, setPacketMsg] = useState("");
   const decision = useMutation({
     mutationFn: (state: string) =>
       api("/operations/intelligence/" + item.id, post({ state, reason })),
     onSuccess: refresh,
   });
+  const copyPacket = async (download: boolean) => {
+    setPacketMsg("");
+    try {
+      const data = await api<Record<string, unknown>>(
+        `/operations/intelligence/${item.id}/packet`,
+      );
+      const json = JSON.stringify(data, null, 2);
+      if (download) {
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `paysentinel-audit-packet-${item.id.slice(0, 8)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setPacketMsg("Audit packet downloaded.");
+      } else {
+        await navigator.clipboard.writeText(json);
+        setPacketMsg("Audit packet copied to clipboard.");
+      }
+    } catch (err) {
+      setPacketMsg(
+        err instanceof Error ? err.message : "Could not export audit packet.",
+      );
+    }
+  };
   return (
     <article className="panel">
       <h3>
@@ -101,6 +131,15 @@ function Review({ item, refresh }: { item: Case; refresh: () => void }) {
         score
       </h3>
       <code>{item.id}</code>
+      <div style={{ margin: "8px 0" }}>
+        <button type="button" onClick={() => void copyPacket(false)}>
+          Copy Audit Packet
+        </button>
+        <button type="button" onClick={() => void copyPacket(true)}>
+          Download JSON
+        </button>
+        {packetMsg && <small> {packetMsg}</small>}
+      </div>
       <LlmPanel caseId={item.id} />
       <p>
         24h volume vs previous seven-day average{" "}
@@ -138,7 +177,39 @@ function Review({ item, refresh }: { item: Case; refresh: () => void }) {
     </article>
   );
 }
+type Segment = {
+  id: string;
+  label: string;
+  avgTicketPaise: number;
+  upiMdrBps: number;
+  cardMdrBps: number;
+  merchantMarginBps: number;
+  avoidedTicketCostPaise: number;
+  monthlyEligibleFailures: number;
+};
+type YieldEstimate = {
+  action: string;
+  method: string;
+  completionProbability: number;
+  expectedRecoveredGmvPaise: number;
+  expectedMarginPaise: number;
+  expectedRailCostPaise: number;
+  expectedOpsSavedPaise: number;
+  expectedNetValuePaise: number;
+};
+type MixYield = {
+  simulated: boolean;
+  calibrated: boolean;
+  model: string;
+  healthInput: number;
+  recommendedAction: string;
+  note: string;
+  segment: Segment;
+  segments: Segment[];
+  estimates: YieldEstimate[];
+};
 export default function Intelligence({ officer }: { officer: boolean }) {
+  const [segmentId, setSegmentId] = useState("D2C_HIGH_AOV");
   const stats = useQuery({
     queryKey: ["intelligence"],
     queryFn: () =>
@@ -150,6 +221,10 @@ export default function Intelligence({ officer }: { officer: boolean }) {
       }>("/overview/intelligence"),
     refetchInterval: 5000,
   });
+  const mix = useQuery({
+    queryKey: ["mix-yield", segmentId],
+    queryFn: () => api<MixYield>(`/overview/mix-yield?segment=${segmentId}`),
+  });
   const cases = useQuery({
     queryKey: ["intelligence-cases"],
     queryFn: () => api<Case[]>("/operations/intelligence"),
@@ -157,6 +232,7 @@ export default function Intelligence({ officer }: { officer: boolean }) {
     refetchInterval: 5000,
   });
   const d = stats.data;
+  const m = mix.data;
   return (
     <div className="insight">
       <small>PAYMENT OPERATIONS · {d?.model}</small>
@@ -181,6 +257,103 @@ export default function Intelligence({ officer }: { officer: boolean }) {
         These totals include all captures after advice. They do not measure
         incremental lift.
       </p>
+      <div className="advice">
+        <small>STATEMENT 1 · NET YIELD ROUTER · SIMULATED / UNCALIBRATED</small>
+        <h2>Merchant segment &amp; MDR yield defense</h2>
+        <p>
+          Expected Value per eligible declined checkout: Margin gained +
+          Avoided ticket/ops cost − Fallback rail MDR cost.
+        </p>
+        {m && (
+          <>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+              {m.segments.map((seg) => (
+                <button
+                  key={seg.id}
+                  type="button"
+                  aria-pressed={segmentId === seg.id}
+                  style={
+                    segmentId === seg.id
+                      ? { background: "#075482", color: "white", borderColor: "#075482" }
+                      : undefined
+                  }
+                  onClick={() => setSegmentId(seg.id)}
+                >
+                  {seg.label}
+                </button>
+              ))}
+            </div>
+            <p className="small">
+              Avg ticket {money(m.segment.avgTicketPaise)} · UPI MDR{" "}
+              {m.segment.upiMdrBps / 100}% · Card MDR{" "}
+              {m.segment.cardMdrBps / 100}% · Best expected net yield:{" "}
+              <strong>{m.recommendedAction}</strong>
+            </p>
+            <div className="signals">
+              {m.estimates.map((e) => {
+                const best = e.action === m.recommendedAction;
+                const actionLabel =
+                  e.action === "SWITCH"
+                    ? `Switch to ${e.method}`
+                    : e.action === "WAIT"
+                      ? `Retry ${e.method} later`
+                      : "Do nothing (baseline)";
+                return (
+                  <div
+                    key={e.action}
+                    style={
+                      best
+                        ? { background: "#eefaf4", borderColor: "#9ad9b9" }
+                        : undefined
+                    }
+                  >
+                    <small>
+                      {actionLabel} · {percent(e.completionProbability)} chance
+                      {best ? " · BEST" : ""}
+                    </small>
+                    <strong>{money(e.expectedNetValuePaise)}</strong>
+                    <small style={{ letterSpacing: 0, fontWeight: 500 }}>
+                      Expected net value per declined order
+                    </small>
+                  </div>
+                );
+              })}
+            </div>
+            <details className="sources-drawer" style={{ marginTop: 12 }}>
+              <summary>How are these numbers calculated?</summary>
+              <p style={{ fontSize: 13, margin: "8px 0" }}>
+                <strong>1. Completion % (71% / 50% / 19%):</strong> Predicted by
+                the embedded <code>{m.model}</code> model (trained on 18,000
+                synthetic checkouts) using ticket size (
+                {money(m.segment.avgTicketPaise)}), recent UPI rate (
+                {percent(m.healthInput)}, smoothed), 1 prior failure, and failed
+                method = UPI.
+              </p>
+              <p style={{ fontSize: 13, margin: "8px 0" }}>
+                <strong>2. Illustrative segment assumptions:</strong> Merchant
+                gross margin {m.segment.merchantMarginBps / 100}% · UPI MDR{" "}
+                {m.segment.upiMdrBps / 100}% · Card MDR{" "}
+                {m.segment.cardMdrBps / 100}% · Support cost saved per avoided
+                ticket {money(m.segment.avoidedTicketCostPaise)}.
+              </p>
+              <ul style={{ paddingLeft: 18, fontSize: 13, margin: "6px 0" }}>
+                {m.estimates.map((e) => (
+                  <li key={e.action} style={{ marginBottom: 4 }}>
+                    <strong>{e.action}</strong> ({percent(e.completionProbability)}
+                    ): GMV {money(e.expectedRecoveredGmvPaise)} · Margin +
+                    {money(e.expectedMarginPaise)} · MDR fee −
+                    {money(e.expectedRailCostPaise)} · Ops saved +
+                    {money(e.expectedOpsSavedPaise)} ={" "}
+                    <strong>{money(e.expectedNetValuePaise)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <small>{m.note}</small>
+            </details>
+          </>
+        )}
+        <Notice error={mix.error} />
+      </div>
       <div className="advice">
         <h2>Run a controlled comparison</h2>
         <p>
