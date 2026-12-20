@@ -36,7 +36,7 @@ If Vite is already running, it picks up frontend changes. Otherwise run `npm run
 
 An old draft is explicitly a snapshot, not a live assessment. Generate again after evidence or explanation changes. The finance evidence includes at most the latest 30 payments and 30 committed financial events, plus the case's retained peak metrics; it is not a complete ledger investigation. Explanations remain unverified claims. Evidence-ID validation checks that cited records exist, not that every generated statement is true. Review all outputs.
 
-The adapter limits concurrency to two calls per process, uses a 35-second request deadline, bounds prompts and outputs and rejects missing/unknown citations. It exposes no mutation tools. Missing configuration, provider errors and invalid JSON show a visible unavailable state. No canned response is presented as live AI. Ordinary payments and manual reviews continue working.
+The adapter limits concurrency to two calls per process, uses a 60-second request deadline, bounds prompts and outputs and rejects missing/unknown citations. It exposes no mutation tools. Missing configuration, provider errors and invalid JSON show a visible unavailable state. No canned response is presented as live AI. Ordinary payments and manual reviews continue working.
 
 Use synthetic data with this prototype. Live provider quality, account permissions and model compatibility must be checked after supplying credentials. Local tests use an HTTP provider stub and do not establish real model reasoning quality. No standalone merchant portal, receipt upload/OCR, multilingual quality guarantee or autonomous AML decision is included.
 
@@ -44,4 +44,5 @@ Use synthetic data with this prototype. Live provider quality, account permissio
 
 The full backend run covered 23 unit/property tests and 41 integration tests. It found a saved-draft JSON serialization bug at the Jackson 2 / Jackson 3 boundary. After fixing that bug, all 23 unit tests and the affected integration test passed again; the other 40 integration tests had passed in the full run. The finance browser contract test verifies generation, evidence navigation, reload and visible provider errors without a decision submission. Frontend production build and ESLint passed. The repository-wide formatting check still reports pre-existing formatting issues in 25 unrelated files; the changed frontend files were formatted.
 
-No live BharatCode success or model-quality result is claimed until credentials and a valid model identifier are configured.
+Live end-to-end verification (`LIVE_LLM_TEST=1 npx playwright test tests/e2e/live-llm.spec.ts`) passed against `qwen4-35b-a3b` on 2026-12-20 in 42.7s: checkout explanation (4.75s) and finance contradiction detection with reload and escalation persistence (6.63s). This covers one synthetic scenario and does not establish general model accuracy.
+

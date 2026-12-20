@@ -154,6 +154,7 @@ export default function Intelligence({ officer }: { officer: boolean }) {
     queryKey: ["intelligence-cases"],
     queryFn: () => api<Case[]>("/operations/intelligence"),
     enabled: officer,
+    refetchInterval: 5000,
   });
   const d = stats.data;
   return (

@@ -52,13 +52,13 @@ public class LlmAssistant {
                 and evidenceIds), questions (array of strings), recommendation (REQUEST_INFORMATION,
                 ESCALATE, CONSIDER_DISMISSAL or EXPLAIN). Each finding must cite supplied evidence IDs.
                 Do not include hidden reasoning, markdown fences, or additional keys. Keep summary under
-                1500 characters, each finding under 1000 characters, maximum 8 findings and 5 questions.
+                600 characters, each finding under 400 characters, maximum 4 findings and 3 questions. Keep the entire response under 1000 tokens.
                 """;
             String user=mapper.writeValueAsString(Map.of("task",task,"userInput",input,"evidence",evidence));
             if (user.length()>48000) throw new IllegalArgumentException("Evidence too large");
-            String body=mapper.writeValueAsString(Map.of("model",model,"temperature",0.1,"max_tokens",1800,
+            String body=mapper.writeValueAsString(Map.of("model",model,"temperature",0.1,"max_tokens",3500,
                     "messages",List.of(Map.of("role","system","content",system),Map.of("role","user","content",user))));
-            var request=HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(35))
+            var request=HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(60))
                     .header("Authorization","Bearer "+key).header("Content-Type","application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body)).build();
             var response=client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -108,3 +108,4 @@ public class LlmAssistant {
         return new ApiException(HttpStatus.SERVICE_UNAVAILABLE,"AI_UNAVAILABLE",detail);
     }
 }
+

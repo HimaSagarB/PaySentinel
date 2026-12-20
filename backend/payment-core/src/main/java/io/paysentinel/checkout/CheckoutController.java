@@ -137,9 +137,9 @@ class CheckoutController {
         evidence.add(new LlmAssistant.Evidence("payment","PAYMENT_SNAPSHOT",Map.of(
                 "id",payment.id(),"state",payment.state(),"method",payment.method(),"amountPaise",payment.amountPaise())));
         evidence.add(new LlmAssistant.Evidence("safety","APPLICATION_POLICY",
-                "Unresolved payments require original-provider verification before any new attempt. Never promise no bank debit solely from a failed gateway record. All actions require current backend checks and customer confirmation."));
+                "FAILED means a definitive gateway failure, not an unresolved gateway outcome. UNKNOWN, PROCESSING and CAPTURE_PENDING are unresolved and require original-provider verification before any new attempt. Never promise no bank debit solely from a failed gateway record. All actions require current backend checks and customer confirmation."));
         var advice=jdbc.queryForList("SELECT model,recommendation,alternative,retry,organic FROM recovery_advice WHERE payment_id=?",id);
-        if (!advice.isEmpty()) evidence.add(new LlmAssistant.Evidence("advice","HISTORICAL_SYNTHETIC_MODEL_ESTIMATE",advice.getFirst()));
+        if (!advice.isEmpty()) { var details=new HashMap<String,Object>(advice.getFirst()); details.put("alternativeMethod",payment.method().equals("UPI") ? "CARD" : "UPI"); details.put("definitions","SWITCH selects alternativeMethod. alternative estimates completion after switching; retry estimates completion after waiting and retrying the same method; organic estimates completion without prompting. All are synthetic model estimates, not guarantees. Actual eligibility is checked again by the backend."); evidence.add(new LlmAssistant.Evidence("advice","HISTORICAL_SYNTHETIC_MODEL_ESTIMATE",details)); }
         return llm.ask("Explain the payment snapshot and advice, if present, in simple language. Do not authorize an action. Use EXPLAIN as recommendation. Advice is historical; payment status may change after this snapshot.",request.question(),evidence);
     }
 
@@ -191,3 +191,4 @@ class CheckoutController {
         return rows.getFirst();
     }
 }
+
