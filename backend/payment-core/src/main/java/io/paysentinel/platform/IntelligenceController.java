@@ -76,6 +76,22 @@ public class IntelligenceController {
         return data;
     }
 
+    @GetMapping("/overview/mix-yield")
+    public Map<String,Object> mixYield(
+            @AuthenticationPrincipal MerchantPrincipal p,
+            @RequestParam(defaultValue = "D2C_HIGH_AOV") String segment) {
+        var seg = Intelligence.segment(segment);
+        double health = db.queryForObject("""
+            SELECT (count(*) FILTER(WHERE state='CAPTURED')+3.0)/(count(*)+5)
+            FROM (SELECT state FROM payments WHERE merchant_id=? AND method='UPI'
+                  AND state IN ('FAILED','CAPTURED') AND created_at>=now()-interval '1 hour'
+                  ORDER BY created_at DESC LIMIT 100) recent
+            """, Double.class, p.merchantId());
+        var report = new HashMap<>(ai.mixYieldReport(seg, health));
+        report.put("segments", Intelligence.SEGMENTS);
+        return report;
+    }
+
     private void officer(MerchantPrincipal p) {
         if (p.apiKey() || !p.roles().contains("FINANCE")) throw ApiException.missing();
     }
