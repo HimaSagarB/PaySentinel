@@ -67,9 +67,10 @@ test("live model: failed UPI, card recovery, refund and finance investigation", 
     }),
   );
   const checkoutUrl = page.url();
+  await page.getByText("Sources & verification details").click();
   await page
     .getByRole("button", {
-      name: `[${answer.findings[0].evidenceIds[0]}]`,
+      name: answer.findings[0].evidenceIds[0],
       exact: true,
     })
     .first()
