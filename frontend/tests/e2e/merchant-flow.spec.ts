@@ -91,7 +91,8 @@ test("merchant order, hosted checkout and ledger journey", async ({ page }) => {
   await page.getByLabel("Your question").fill("Why card?");
   await page.getByRole("button", { name: "Ask AI", exact: true }).click();
   await expect(page.getByText("This is a synthetic estimate.")).toBeVisible();
-  await page.getByRole("button", { name: "[advice]", exact: true }).click();
+  await page.getByText("Sources & verification details").click();
+  await page.getByRole("button", { name: "advice", exact: true }).click();
   await expect(
     page.getByText(/HISTORICAL_SYNTHETIC_MODEL_ESTIMATE/),
   ).toBeVisible();

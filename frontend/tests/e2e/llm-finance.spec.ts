@@ -83,7 +83,8 @@ test("finance AI draft sources, persistence and provider error are visible", asy
     .fill("Customer returned an accessory.");
   await page.getByRole("button", { name: "Generate investigation" }).click();
   await expect(page.getByText("A receipt is still needed.")).toBeVisible();
-  await page.getByRole("button", { name: "[case]", exact: true }).click();
+  await page.getByText("Sources, follow-up questions & evidence").click();
+  await page.getByRole("button", { name: "case", exact: true }).click();
   await expect(page.getByText("case · PEAK_CASE_SNAPSHOT")).toBeVisible();
   await page.reload();
   await expect(page.getByText("A receipt is still needed.")).toBeVisible();
