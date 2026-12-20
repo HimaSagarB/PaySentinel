@@ -43,6 +43,7 @@ import Webhooks from "./pages/Webhooks";
 const Engineering = lazy(() => import("./pages/Engineering"));
 const Demo = lazy(() => import("./pages/Demo"));
 import Intelligence from "./pages/Intelligence";
+import WeeklyShield from "./pages/WeeklyShield";
 import Overview from "./pages/Overview";
 const Lab = lazy(() => import("./pages/Lab"));
 const RiskControls = lazy(() => import("./pages/RiskControls"));
@@ -100,6 +101,10 @@ function MerchantWorkspace() {
           <NavLink to="/intelligence">
             <ShieldCheck size={17} />
             Intelligence
+          </NavLink>
+          <NavLink to="/shield">
+            <ShieldAlert size={17} />
+            Weekly Shield
           </NavLink>
           <NavLink to="/demo">
             <LayoutDashboard size={17} />
@@ -229,6 +234,7 @@ function MerchantWorkspace() {
                     <Intelligence officer={me.data.roles.includes("FINANCE")} />
                   }
                 />
+                <Route path="/shield" element={<WeeklyShield />} />
                 <Route path="/overview" element={<Overview />} />
                 <Route path="/orders" element={<Orders />} />
                 <Route path="/payments" element={<Payments />} />
@@ -259,6 +265,7 @@ function MerchantWorkspace() {
                     <Intelligence officer={me.data.roles.includes("FINANCE")} />
                   }
                 />
+                <Route path="/shield" element={<WeeklyShield />} />
                 <Route path="/overview" element={<Overview />} />
                 <Route
                   path="/payments"
