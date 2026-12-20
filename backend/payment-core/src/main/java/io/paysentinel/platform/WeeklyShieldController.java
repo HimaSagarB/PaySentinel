@@ -70,9 +70,9 @@ public class WeeklyShieldController {
                        (?,?,?,?,?,?,?,?,?,'SYNTHETIC'),
                        (?,?,?,?,?,?,?,?,?,'SYNTHETIC')
                 """,
-                    UUID.randomUUID(), p.merchantId(), "Cloud Storage Backup", "SOFTWARE", 29900L, "MONTHLY", today.plusDays(2), "FLAGGED", 68,
-                    UUID.randomUUID(), p.merchantId(), "StreamPlus HD", "ENTERTAINMENT", 19900L, "MONTHLY", today.plusDays(4), "ACTIVE", 9,
-                    UUID.randomUUID(), p.merchantId(), "Rail / Bus Pass Auto-Renew", "TRAVEL", 34900L, "MONTHLY", today.plusDays(6), "ACTIVE", 3);
+                    UUID.randomUUID(), p.merchantId(), "Mobile data recharge", "RECHARGE", 29900L, "MONTHLY", today.plusDays(2), "FLAGGED", 68,
+                    UUID.randomUUID(), p.merchantId(), "Electricity bill", "BILL_PAYMENT", 19900L, "MONTHLY", today.plusDays(4), "ACTIVE", 9,
+                    UUID.randomUUID(), p.merchantId(), "Broadband bill", "BILL_PAYMENT", 34900L, "MONTHLY", today.plusDays(6), "ACTIVE", 3);
             db.update("""
                 INSERT INTO sentinel_alerts(id,merchant_id,alert_type,severity,channel,payload)
                 VALUES (?,?,?,?,?,jsonb_build_object(

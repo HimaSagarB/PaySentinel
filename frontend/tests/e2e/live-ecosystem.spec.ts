@@ -81,7 +81,7 @@ test("live ecosystem: Statement 1 (yield + packet), Statement 2 (hi/kn + UPI Cir
     }),
   );
 
-  await page.getByRole("button", { name: "ಕನ್ನಡ", exact: true }).click();
+  await page.getByLabel("Summary language").selectOption("kn");
   await expect(page.getByText(/ಸ್ಪಷ್ಟವಾಗಿ ತಿರಸ್ಕರಿಸಿದ್ದಾರೆ/)).toBeVisible();
   await page
     .getByLabel("Your question")
@@ -145,7 +145,7 @@ test("live ecosystem: Statement 1 (yield + packet), Statement 2 (hi/kn + UPI Cir
     page.getByRole("heading", { name: "Awaiting definitive confirmation" }),
   ).toBeVisible();
   await expect(page.getByText(/Paytm UPI Circle hook/)).toBeVisible();
-  await page.getByRole("button", { name: "ಕನ್ನಡ", exact: true }).click();
+  await page.getByLabel("Summary language").selectOption("kn");
   await expect(page.getByText(/ಮತ್ತೆ ಕಳುಹಿಸಬೇಡಿ/)).toBeVisible();
 
   // Grant FINANCE role only to this fresh synthetic test user
@@ -206,27 +206,28 @@ test("live ecosystem: Statement 1 (yield + packet), Statement 2 (hi/kn + UPI Cir
   );
 
   // --- STATEMENT 3: Weekly Shield + Guardian Alert + Credit Suppression + Pause -> SIP + Kannada briefing ---
-  await page.getByRole("link", { name: "Weekly Shield" }).click();
+  await page.getByRole("link", { name: "Weekly updates" }).click();
   await expect(
-    page.getByRole("heading", { name: "Sunday money check" }),
+    page.getByRole("heading", { name: "Weekly updates" }),
   ).toBeVisible();
-  await expect(page.getByText(/GUARDIAN_ALERT/).first()).toBeVisible();
+  await expect(page.getByText("Simulation only.", { exact: false })).toBeVisible();
 
-  await page.getByRole("button", { name: "Load synthetic week" }).click();
-  await expect(page.getByText("Cloud Storage Backup")).toBeVisible();
+  await page.getByRole("button", { name: "Load demo week" }).click();
+  await expect(page.getByText(/Mobile recharge|Service renewal/).first()).toBeVisible();
+  await page.getByText("Simulation details", { exact: true }).click();
   // Credit pillar MUST be suppressed because refund ratio (1000/2800 = 35.7%) >= 30%
-  await expect(page.getByText(/CREDIT · SUPPRESSED/)).toBeVisible();
+  await expect(page.getByText(/CREDIT.*SUPPRESSED/)).toBeVisible();
 
   // Pause the idle ₹299 mandate -> Saved via pauses updates to ₹299.00 & Gold SIP READY
   await page
-    .getByRole("button", { name: "Pause (simulate)" })
+    .getByRole("button", { name: "Pause demo" })
     .first()
     .click();
-  await expect(page.getByText("₹299.00", { exact: true })).toBeVisible();
-  await expect(page.getByText(/INVESTMENTS · READY/)).toBeVisible();
+  await expect(page.getByText(/₹299.00/).first()).toBeVisible();
+  await expect(page.getByText(/INVESTMENTS.*READY/)).toBeVisible();
 
   // Generate Kannada weekly briefing via live qwen4-35b-a3b
-  await page.getByRole("button", { name: "ಕನ್ನಡ", exact: true }).click();
+  await page.getByLabel("Summary language").selectOption("kn");
   const briefWait = page.waitForResponse(
     (r) =>
       r.url().endsWith("/shield/weekly/briefing") &&
@@ -234,7 +235,7 @@ test("live ecosystem: Statement 1 (yield + packet), Statement 2 (hi/kn + UPI Cir
     { timeout: 90000 },
   );
   const briefStart = Date.now();
-  await page.getByRole("button", { name: /Explain my week \(ಕನ್ನಡ\)/ }).click();
+  await page.getByRole("button", { name: "Generate summary" }).click();
   const briefRes = await briefWait;
   const briefBody = await briefRes.json();
   expect(briefRes.status(), JSON.stringify(briefBody)).toBe(200);
@@ -251,5 +252,5 @@ test("live ecosystem: Statement 1 (yield + packet), Statement 2 (hi/kn + UPI Cir
   // Confirm cached briefing survives reload
   await page.reload();
   await expect(page.getByText(briefBody.summary, { exact: true })).toBeVisible();
-  await expect(page.getByText("₹299.00", { exact: true })).toBeVisible();
+  await expect(page.getByText(/₹299.00/).first()).toBeVisible();
 });

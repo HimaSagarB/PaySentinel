@@ -363,7 +363,7 @@ export default function Demo() {
       <div className="studio-body">
         <div className="topline">
           <strong>
-            PaySentinel <span>AI</span>
+            Paytm <b>करो</b>
           </strong>
           {location.protocol === "file:" ? (
             <small>OFFLINE EDITION</small>
@@ -380,6 +380,7 @@ export default function Demo() {
           </h1>
           <p>Local simulation · synthetic data · no money movement</p>
         </header>
+        {location.protocol !== "file:" && <p><a href="/money-demo">Explore Money Home, goals and family sharing →</a></p>}
         <div className="switcher">
           {names.map((name, i) => (
             <button

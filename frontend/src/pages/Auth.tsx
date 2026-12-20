@@ -50,7 +50,7 @@ export default function Auth() {
     <div className="auth-page">
       <section className="auth-story">
         <Link className="brand" to="/foundation">
-          <ShieldCheck size={28} /> PaySentinel<span>LAB</span>
+          <ShieldCheck size={28} /> Paytm <b>करो</b>
         </Link>
         <div>
           <span className="eyebrow">SIMULATED PAYMENT INFRASTRUCTURE</span>
@@ -127,7 +127,7 @@ export default function Auth() {
           </button>
         </form>
         <p className="auth-switch">
-          {registering ? "Already have an account?" : "New to PaySentinel?"}{" "}
+          {registering ? "Already have an account?" : "New to Paytm Karo?"}{" "}
           <button
             onClick={() => {
               setRegistering(!registering);
@@ -138,6 +138,7 @@ export default function Auth() {
           </button>
         </p>
         <p className="small muted">
+          <Link to="/money-demo">Explore money home →</Link><br />
           <a href="/demo">Explore the AI demo →</a>
           <br />
           Sessions use HttpOnly cookies. Only synthetic payment instruments are

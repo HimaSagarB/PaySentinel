@@ -1,6 +1,6 @@
 # Finale demo assets
 
-Download PaySentinel.html and open it in a browser to run the synthetic recovery, comparison and network demo offline. It is rebuilt with npm run offline from frontend.
+Download PaytmKaro.html and open it in a browser to run the synthetic recovery, comparison and network demo offline. It is rebuilt with npm run offline from frontend.
 
 Checkout.webm records the tested synthetic hosted checkout journey.
 

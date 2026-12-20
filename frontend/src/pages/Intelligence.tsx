@@ -110,7 +110,7 @@ function Review({ item, refresh }: { item: Case; refresh: () => void }) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `paysentinel-audit-packet-${item.id.slice(0, 8)}.json`;
+        a.download = `paytm-karo-audit-packet-${item.id.slice(0, 8)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         setPacketMsg("Audit packet downloaded.");

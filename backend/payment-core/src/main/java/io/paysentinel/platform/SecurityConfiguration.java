@@ -136,6 +136,7 @@ class SecurityConfiguration {
                                                 "/api/v1/ledger",
                                                 "/api/v1/ledger/**")
                                         .hasRole("MERCHANT")
+                                        .requestMatchers("/api/v1/money/demo/**").hasRole("MERCHANT")
                                         .anyRequest()
                                         .denyAll())
                 .exceptionHandling(

@@ -38,7 +38,7 @@ export default function Foundation() {
     <div className="shell">
       <aside>
         <a className="brand" href="/">
-          <ShieldCheck size={28} /> PaySentinel<span>LAB</span>
+          <ShieldCheck size={28} /> Paytm <b>करो</b>
         </a>
         <p className="nav-label">WORKSPACE</p>
         <div className="nav-current">
@@ -159,7 +159,7 @@ export default function Foundation() {
           </div>
         </main>
         <footer>
-          PaySentinel{" "}
+          Paytm Karo{" "}
           <span>
             Engineering financial correctness when distributed systems fail.
           </span>

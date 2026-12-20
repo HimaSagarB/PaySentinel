@@ -9,7 +9,7 @@ test("synthetic FINANCE reviewer records a disposition", async ({ page }) => {
   await page.getByLabel("Email address").fill(email!);
   await page.getByLabel("Password").fill("SyntheticOnlyPass123!");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByRole("link", { name: "Intelligence" }).click();
+  await page.getByRole("link", { name: "Payment insights" }).click();
   await page
     .getByLabel("Review rationale")
     .fill("Confirm elevated refunds with operations");

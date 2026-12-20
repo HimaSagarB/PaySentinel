@@ -135,6 +135,21 @@ class CheckoutController {
         return jdbc.queryForMap("SELECT * FROM recovery_advice WHERE payment_id=?",id);
     }
 
+    @GetMapping("/checkout/payments/{id}/timeline")
+    List<Map<String, Object>> timeline(@RequestHeader("X-Checkout-Token") String token,
+                                       @PathVariable UUID id) {
+        var s = scope(token);
+        var payment = payments.find(id, s.merchant());
+        if (!payment.orderId().equals(s.order())) throw ApiException.missing();
+        return payments.timeline(id, s.merchant()).stream().map(row -> {
+            var event = new HashMap<String, Object>();
+            event.put("state", row.get("to_state"));
+            event.put("reason", row.get("reason"));
+            event.put("createdAt", row.get("created_at"));
+            return (Map<String, Object>) event;
+        }).toList();
+    }
+
     record Question(@NotBlank @Size(max=500) String question, @Size(max=10) String language) {}
 
     @PostMapping("/checkout/payments/{id}/assistant")
@@ -146,6 +161,10 @@ class CheckoutController {
         var evidence=new ArrayList<LlmAssistant.Evidence>();
         evidence.add(new LlmAssistant.Evidence("payment","PAYMENT_SNAPSHOT",Map.of(
                 "id",payment.id(),"state",payment.state(),"method",payment.method(),"amountPaise",payment.amountPaise())));
+        evidence.add(new LlmAssistant.Evidence("timeline", "RECORDED_STATE_TRANSITIONS",
+                payments.timeline(id, s.merchant()).stream()
+                        .map(row -> Map.of("state", row.get("to_state"), "reason", row.get("reason")))
+                        .toList()));
         evidence.add(new LlmAssistant.Evidence("safety","APPLICATION_POLICY",
                 "FAILED means a definitive gateway failure, not an unresolved gateway outcome. UNKNOWN, PROCESSING and CAPTURE_PENDING are unresolved and require original-provider verification before any new attempt. Never promise no bank debit solely from a failed gateway record. All actions require current backend checks and customer confirmation."));
         var advice=jdbc.queryForList("SELECT model,recommendation,alternative,retry,organic FROM recovery_advice WHERE payment_id=?",id);

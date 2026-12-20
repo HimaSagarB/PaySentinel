@@ -1,6 +1,8 @@
 import { Advisor } from "./Intelligence";
 import { money } from "../utils/format";
 import { useRef, useState } from "react";
+import { ConnectionCheck } from "../components/ConnectionCheck";
+import { PaymentTimeline } from "../components/PaymentTimeline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import {
@@ -19,6 +21,7 @@ export default function Checkout() {
     () => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "",
   );
   const [method, setMethod] = useState("UPI");
+  const [offline, setOffline] = useState(false);
   const [scenario, setScenario] = useState("success");
   const [lang, setLang] = useState<Lang>("en");
   const copy = CHECKOUT_COPY[lang];
@@ -83,7 +86,7 @@ export default function Checkout() {
       <div className="checkout-top">
         <Link className="brand" to="/">
           <ShieldCheck size={25} />
-          PaySentinel<span>SIMULATION</span>
+          Paytm <b>करो</b>
         </Link>
         <span className="small">Hosted checkout</span>
       </div>
@@ -198,6 +201,7 @@ export default function Checkout() {
                           language={lang}
                         />
                       )}
+                      <ConnectionCheck language={lang} onOffline={setOffline} />
                       <h3>{copy.chooseMethod}</h3>
                       <div className="method-picker">
                         <button
@@ -236,7 +240,7 @@ export default function Checkout() {
                       </label>
                       <button
                         className="primary full"
-                        disabled={pay.isPending}
+                        disabled={pay.isPending || offline}
                         onClick={() => pay.mutate()}
                       >
                         {pay.isPending
@@ -252,6 +256,7 @@ export default function Checkout() {
                   )}
                 </>
               )}
+              {payment && <PaymentTimeline id={payment.id} token={token} language={lang} />}
               <Notice error={pay.error ?? recheck.error} />
               <div className="checkout-disclaimer">
                 <ShieldCheck size={16} />

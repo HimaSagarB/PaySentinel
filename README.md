@@ -1,12 +1,17 @@
-# PaySentinel AI
+# Paytm करो · Paytm Karo
+
+**Money Home demo:** [Walkthrough and AI/ACID explanation](docs/hackathon/MONEY_HOME.md). Run the frontend and open `/money-demo` to explore synthetic spending, goals and family sharing.
+
+
+An independent hackathon concept inspired by Paytm. All transactions and weekly notifications are simulated. The repository and internal service identifiers retain the original PaySentinel name.
 
 **PaytmKaro finale** — [Case study and results](docs/hackathon/FINALE.md) · [Demo scripts](docs/hackathon/SHOW.md)
 
-For the standalone synthetic lab run **npm ci** followed by **npm run offline** in frontend. Open dist/PaySentinel.html locally. For persisted checkout follow the full-stack instructions below. Open Intelligence for recovery metrics. Only FINANCE users can review cases. The CI history below describes the original platform.
+For the standalone synthetic lab run **npm ci** followed by **npm run offline** in frontend. Open dist/PaytmKaro.html locally. For persisted checkout follow the full-stack instructions below. Open Intelligence for recovery metrics. Only FINANCE users can review cases. The CI history below describes the original platform.
 
 [![PaySentinel CI](https://github.com/HimaSagarB/PaySentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/HimaSagarB/PaySentinel/actions/workflows/ci.yml)
 
-**Fault-tolerant payment infrastructure with a verifiable financial record.** PaySentinel is a local, synthetic payment platform that keeps one logical payment and one balanced ledger posting when requests repeat, providers time out, or workers restart. It is built as an engineering portfolio project; no real money or payment credentials are involved.
+**Fault-tolerant payment infrastructure with a verifiable financial record.** Paytm Karo is a local, synthetic payment platform that keeps one logical payment and one balanced ledger posting when requests repeat, providers time out, or workers restart. It is built as an engineering portfolio project; no real money or payment credentials are involved.
 
 ![Merchant overview with synthetic transactions](docs/images/merchant-overview.png)
 

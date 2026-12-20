@@ -25,6 +25,7 @@ import {
   ShieldAlert,
   ScrollText,
   ChartNoAxesCombined,
+  Wallet,
 } from "lucide-react";
 import { api, ApiError, post } from "./api/client";
 import { Loading, Notice } from "./components/Common";
@@ -45,6 +46,7 @@ const Demo = lazy(() => import("./pages/Demo"));
 import Intelligence from "./pages/Intelligence";
 import WeeklyShield from "./pages/WeeklyShield";
 import Overview from "./pages/Overview";
+import MoneyHome from "./pages/MoneyHome";
 const Lab = lazy(() => import("./pages/Lab"));
 const RiskControls = lazy(() => import("./pages/RiskControls"));
 const AuditLogs = lazy(() => import("./pages/AuditLogs"));
@@ -94,17 +96,20 @@ function MerchantWorkspace() {
       <aside>
         <Link className="brand" to="/">
           <ShieldCheck size={28} />
-          PaySentinel<span>LAB</span>
+          Paytm <b>करो</b>
         </Link>
-        <p className="nav-label">PAY SENTINEL AI</p>
+        <p className="nav-label">PAYMENT WORKSPACE</p>
         <nav>
+          <NavLink to="/money-home">
+            <Wallet size={17} /> Money home
+          </NavLink>
           <NavLink to="/intelligence">
             <ShieldCheck size={17} />
-            Intelligence
+            Payment insights
           </NavLink>
           <NavLink to="/shield">
             <ShieldAlert size={17} />
-            Weekly Shield
+            Weekly updates
           </NavLink>
           <NavLink to="/demo">
             <LayoutDashboard size={17} />
@@ -234,6 +239,7 @@ function MerchantWorkspace() {
                     <Intelligence officer={me.data.roles.includes("FINANCE")} />
                   }
                 />
+                <Route path="/money-home" element={<MoneyHome key={me.data.userId} scope={me.data.userId} workspace />} />
                 <Route path="/shield" element={<WeeklyShield />} />
                 <Route path="/overview" element={<Overview />} />
                 <Route path="/orders" element={<Orders />} />
@@ -265,6 +271,7 @@ function MerchantWorkspace() {
                     <Intelligence officer={me.data.roles.includes("FINANCE")} />
                   }
                 />
+                <Route path="/money-home" element={<MoneyHome key={me.data.userId} scope={me.data.userId} workspace />} />
                 <Route path="/shield" element={<WeeklyShield />} />
                 <Route path="/overview" element={<Overview />} />
                 <Route
@@ -300,7 +307,7 @@ function MerchantWorkspace() {
         <footer>
           <span>{me.data.email}</span>
           <span>
-            Engineering financial correctness when distributed systems fail.
+            Paytm Karo · Hackathon simulation
           </span>
         </footer>
       </div>
@@ -319,6 +326,7 @@ export default function App() {
             </Suspense>
           }
         />
+        <Route path="/money-demo" element={<MoneyHome />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/foundation" element={<Foundation />} />
         <Route path="*" element={<MerchantWorkspace />} />

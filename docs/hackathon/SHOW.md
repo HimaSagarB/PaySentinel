@@ -1,7 +1,7 @@
 # PaySentinel AI • Presenter guide
 
 ## Before taking the stage
-Open PaySentinel.html locally. This edition runs without the payment server or network. Rehearse the hosted version separately with the stack running. Keep the checkout video ready. Use only synthetic records.
+Open PaytmKaro.html locally. This edition runs without the payment server or network. Rehearse the hosted version separately with the stack running. Keep the checkout video ready. Use only synthetic records.
 
 To rebuild the single file, open frontend and run npm ci followed by npm run offline. The file appears under dist. For a full installation follow the repository README. Start a new synthetic merchant and create a ₹1,200 order. In Orders, select Checkout and open the hosted link.
 

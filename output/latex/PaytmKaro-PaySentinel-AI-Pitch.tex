@@ -1,0 +1,62 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=16mm]{geometry}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{hyperref}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\columnsep}{8mm}
+\definecolor{navy}{HTML}{142B4C}
+\definecolor{blue}{HTML}{146BC0}
+\definecolor{pale}{HTML}{EFF5FC}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue}
+\newcommand{\pitchsection}[2]{\vspace{5pt}{\color{blue}\bfseries\small #1. #2}\par\vspace{1pt}}
+\begin{document}
+\pagestyle{empty}
+{\color{blue}\bfseries\footnotesize PAYTM HACKATHON \textbar{} ONE-PAGE IDEA PROPOSAL}\par
+\vspace{2pt}
+{\color{navy}\bfseries\fontsize{23}{25}\selectfont PaySentinel AI}\par
+{\color{navy}More trusted merchant payments through safe recovery and explainable anti-money-laundering (AML) intelligence.}\par
+\vspace{4pt}{\color{blue}\rule{\textwidth}{2pt}}\par
+\vspace{3pt}
+\colorbox{pale}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\small\textbf{1. Team and theme:} PaytmKaro --- Hima Sagar B, Shiva Krishna, Ram Jaideep. \textbf{Theme:} Payments --- win the merchant's payment mix.}}
+\vspace{5pt}
+
+\begin{multicols}{2}
+\pitchsection{2}{Customer and problem}
+Online and omnichannel merchants lose sales when payments fail or remain uncertain. Blind retries can create duplicate charges; blanket risk controls and slow investigations can interrupt legitimate trade. Payment operators must also identify activity inconsistent with a merchant's verified business profile.
+
+\pitchsection{3}{The idea and AI core}
+PaySentinel already demonstrates synthetic checkout, provider routing, original-provider recovery, double-entry accounting and audited risk review. We propose an AI layer that ranks \emph{permitted} recovery actions for definitive failures and uses anomaly and graph signals to prioritise suspicious payment, refund and payout patterns for compliance review. Deterministic rules retain control of retries and ledger posting; authorised officers decide AML action and reporting.
+
+\vspace{3pt}
+\colorbox{pale}{\parbox{\dimexpr\columnwidth-2\fboxsep\relax}{\footnotesize\textbf{Proposed architecture:} checkout $\rightarrow$ payment state and ledger $\rightarrow$ versioned outbox $\rightarrow$ privacy-minimised features $\rightarrow$ recovery/AML models $\rightarrow$ policy gate $\rightarrow$ safe action or explainable case. An \texttt{UNKNOWN} payment is checked with its original provider before any new charge.}}
+\vspace{2pt}
+
+\pitchsection{4}{Market and capture}
+Paytm reported \textbf{1.51 crore subscription merchants} in FY2026. As a planning hypothesis, if 1\% are suitable online or omnichannel users, the initial pool is about \textbf{1.5 lakh merchants}; 5\% adoption of that pool within 12--24 months is about \textbf{7,500 merchants}. These are assumptions to validate, not measured demand.
+
+\pitchsection{5}{Why Paytm}
+Paytm combines merchant reach, payment operations, acquiring relationships and a compliance function. With approved data access, it can test recovery and suspicious-activity patterns across a meaningful merchant cohort and distribute a successful tool through its existing channels.
+
+\columnbreak
+
+\pitchsection{6}{Regulatory and partner route}
+Use the applicable authorised payment-aggregator entity and acquiring partners. RBI directions require merchant due diligence, subsequent transaction monitoring against the merchant's business profile, and FIU-IND registration and reporting for non-bank payment aggregators. Paytm compliance must confirm data rights, retention, action authority and reporting ownership. The model neither freezes merchants nor files reports autonomously.
+
+\pitchsection{7}{First pilot: 60 days}
+Start with \textbf{50 consenting merchants}: 30 days of shadow scoring, then a controlled comparison on eligible definitive payment failures while compliance reviewers use ranked AML cases. \textbf{Primary target:} at least \textbf{+1 percentage point} in successful completion of eligible failed checkouts versus current policy. \textbf{AML target:} 25\% less analyst time per useful case without lower recall on adjudicated known cases. \textbf{Safety gates:} zero duplicate debits, unauthorised holds or ledger mismatches. All targets are proposed, not achieved results.
+
+\pitchsection{8}{What we need}
+A payment product owner, two backend engineers, one ML engineer, a compliance/risk lead, approved anonymised event and merchant-profile data, acquiring-partner participation and a capped pilot budget.
+
+\vspace{5pt}{\color{blue}\bfseries\small GitHub evidence and build boundary}\par\vspace{1pt}
+The \href{https://github.com/HimaSagarB/PaySentinel}{PaySentinel repository} verifies the synthetic payment foundation. Its \href{https://github.com/HimaSagarB/PaySentinel/blob/main/docs/hackathon/PROPOSED_AI_AML.md}{proposed architecture} details AI/AML integration and safety boundaries. \textbf{AI recovery and AML models are planned, not yet implemented.}
+\end{multicols}
+\vspace{2pt}{\color{blue}\rule{\textwidth}{0.4pt}}\par
+{\color{navy}\fontsize{7}{8}\selectfont \textbf{Sources:} \href{https://paytm.com/support/investor-relations/key-takeaways-from-our-q4fy26-earnings-call}{Paytm FY2026 earnings-call summary} (merchant scale); \href{https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896}{RBI Payment Aggregator Master Direction} (due diligence, monitoring and reporting). Market and pilot figures above are proposal assumptions.}
+\end{document}

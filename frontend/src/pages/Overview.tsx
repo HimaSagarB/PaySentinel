@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ArrowRight, Bell, CreditCard, ShieldCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { Badge, Empty, Loading, Notice } from "../components/Common";
@@ -36,26 +37,31 @@ export default function Overview() {
     : 0;
   const cards = data
     ? [
-        ["Gross captured", money(data.payments.gross_captured_paise)],
+        ["Captured amount", money(data.payments.gross_captured_paise)],
         ["Successful payments", data.payments.successful],
-        ["Failed payments", data.payments.failed],
-        ["Pending / unknown", data.payments.pending],
-        ["Success rate", `${successRate}%`],
-        ["Refunded", money(data.refunds.refunded_paise)],
-        ["Available to settle", money(data.availableSettlementPaise)],
-        ["Pending settlements", data.settlements.pending],
-        ["Completed settlements", data.settlements.completed],
+        ["Pending payments", data.payments.pending],
+        ["Success rate", resolved ? `${successRate}%` : "—"],
       ]
     : [];
   return (
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">LIVE MERCHANT DATA</span>
+          <span className="eyebrow">MERCHANT WORKSPACE</span>
           <h1>Overview</h1>
-          <p>Balances and outcomes from your payments and ledger.</p>
+          <p>Track payment activity and review what needs attention.</p>
         </div>
         <button onClick={() => void overview.refetch()}>Refresh</button>
+      </div>
+      <section className="welcome-strip">
+        <div className="welcome-icon"><ShieldCheck size={26} /></div>
+        <div><span className="eyebrow">PAYTM KARO</span><h2>Your payment workspace</h2>
+          <p>Follow payments, check outcomes and review weekly updates in one place.</p>
+        </div>
+      </section>
+      <div className="quick-links">
+        <Link to="/payments"><CreditCard size={19} /> Payment history <ArrowRight size={15} /></Link>
+        <Link to="/shield"><Bell size={19} /> Weekly updates <ArrowRight size={15} /></Link>
       </div>
       <Notice error={overview.error ?? recent.error} />
       {overview.isPending ? (
@@ -70,6 +76,16 @@ export default function Overview() {
           ))}
         </div>
       ) : null}
+      {data && <details className="panel financial-details">
+        <summary>More financial details</summary>
+        <dl>
+          <div><dt>Failed payments</dt><dd>{data.payments.failed}</dd></div>
+          <div><dt>Refunded</dt><dd>{money(data.refunds.refunded_paise)}</dd></div>
+          <div><dt>Available to settle</dt><dd>{money(data.availableSettlementPaise)}</dd></div>
+          <div><dt>Pending settlements</dt><dd>{data.settlements.pending}</dd></div>
+          <div><dt>Completed settlements</dt><dd>{data.settlements.completed}</dd></div>
+        </dl>
+      </details>}
       {data && data.reconciliation.open_discrepancies > 0 && (
         <div className="panel" role="status">
           {data.reconciliation.open_discrepancies} open reconciliation cases ·{" "}

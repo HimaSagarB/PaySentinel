@@ -148,7 +148,7 @@ test("merchant order, hosted checkout and ledger journey", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /Ledger/i }).first(),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Intelligence" }).click();
+  await page.getByRole("link", { name: "Payment insights" }).click();
   await expect(page.getByText("₹1,200.00").first()).toBeVisible();
   if (capture) {
     await page.getByRole("link", { name: "Overview" }).click();

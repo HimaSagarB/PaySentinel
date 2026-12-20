@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PaySentinel AI - Idea Proposal</title>
+<style>
+@page { size: A4; margin: 15mm 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #17243b; font-family: Arial, Helvetica, sans-serif; font-size: 10.1pt; line-height: 1.31; }
+h1 { margin: 0; font-size: 24pt; letter-spacing: -.6px; color: #0d2343; }
+.kicker { color: #1269c7; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; font-size: 8pt; margin-bottom: 5px; }
+.subtitle { font-size: 10.2pt; color: #465875; margin: 4px 0 11px; }
+.rule { border-top: 3px solid #1680e8; margin-bottom: 11px; }
+.meta { background: #eff5fc; border-radius: 6px; padding: 8px 10px; display: flex; gap: 16px; margin-bottom: 11px; font-size: 9.1pt; }
+.meta strong { color: #0d2343; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+section { break-inside: avoid; margin: 0 0 11px; }
+h2 { color: #1269c7; text-transform: uppercase; letter-spacing: .7px; font-size: 8.5pt; margin: 0 0 4px; }
+p { margin: 0; }
+strong { color: #102b51; }
+.note { color: #54647b; }
+.callout { border-left: 3px solid #1680e8; padding: 6px 9px; background: #f5f9fe; margin-top: 7px; font-size: 9.2pt; }
+.footer { margin-top: 6px; border-top: 1px solid #cbd6e5; padding-top: 5px; color: #5c6b81; font-size: 7.3pt; }
+a { color: #1269c7; text-decoration: none; }
+</style></head><body>
+<div class="kicker">Paytm hackathon / one-page idea proposal</div>
+<h1>PaySentinel AI</h1>
+<div class="subtitle">More trusted merchant payments: safe recovery plus explainable anti-money-laundering (AML) intelligence.</div>
+<div class="rule"></div>
+<div class="meta"><div><strong>1 · Team:</strong> [Your team name] · [Member names]</div><div><strong>Theme:</strong> Payments — Win the merchant's payment mix</div></div>
+<div class="grid">
+<div>
+<section><h2>2 · Customer and problem</h2><p>Online and omnichannel merchants lose sales when payments fail or remain uncertain. Blind retries risk duplicate charges; blanket risk controls and slow investigations can interrupt legitimate trade. Payment operators also need to detect merchant activity inconsistent with the business they onboarded.</p></section>
+<section><h2>3 · The idea and AI core</h2><p>PaySentinel already demonstrates synthetic checkout, safe recovery, provider routing, double-entry accounting and audited risk review. We propose two AI decision aids: a model that ranks <em>permitted</em> recovery actions for definitive failures, and an anomaly/graph model that prioritises suspicious merchant payment, refund and payout patterns for compliance review. Deterministic safety rules still control retries and ledger posting; authorised officers decide AML action and reporting.</p><div class="callout"><strong>Architecture:</strong> checkout → payment/ledger → versioned outbox → privacy-minimised features → recovery or AML model → policy gate → safe action or explainable compliance case. An <strong>UNKNOWN</strong> payment is reconciled with its original provider before any new charge.</div></section>
+<section><h2>4 · Market and capture</h2><p>Paytm reported <strong>1.51 crore subscription merchants</strong> in FY2026. Planning hypothesis: if 1% are suitable online/omnichannel users, the initial pool is about <strong>1.5 lakh merchants</strong>; 5% adoption of that pool in 12–24 months is roughly <strong>7,500 merchants</strong>. These are assumptions to test, not measured demand.</p></section>
+<section><h2>5 · Why Paytm</h2><p>Paytm has merchant reach, payment operations, partner relationships and a compliance team. With approved data access, it can evaluate recovery and suspicious patterns across merchants while using its existing channels to pilot and distribute the service.</p></section>
+</div>
+<div>
+<section><h2>6 · Regulatory and partner route</h2><p>Use the applicable authorised payment-aggregator entity and acquiring partners. RBI directions require merchant due diligence, monitoring transactions against the merchant's business profile, and FIU-IND registration/reporting for non-bank PAs. Paytm compliance must confirm data rights, retention, action authority and reporting ownership. The model neither freezes merchants nor files reports autonomously.</p></section>
+<section><h2>7 · First pilot (60 days)</h2><p>Start with <strong>50 consenting merchants</strong>: 30 days of shadow scoring, then a controlled comparison on eligible definitive failures, with compliance reviewers using ranked AML cases. <strong>Primary target:</strong> at least <strong>+1 percentage point</strong> in successful completion of eligible failed checkouts versus current policy. <strong>AML target:</strong> 25% less analyst time per useful case without lower recall on adjudicated known cases. <strong>Safety gates:</strong> zero duplicate debits, unauthorised holds or ledger mismatches. All figures are proposed pilot thresholds.</p></section>
+<section><h2>8 · What we need</h2><p>A payment product owner, two backend engineers, one ML engineer, compliance/risk lead, approved anonymised event and merchant-profile data, acquiring-partner participation, and a capped pilot budget.</p></section>
+<section><h2>GitHub evidence and build boundary</h2><p>The <a href="https://github.com/HimaSagarB/PaySentinel">working PaySentinel repository</a> verifies the synthetic payment foundation. <a href="https://github.com/HimaSagarB/PaySentinel/blob/main/docs/hackathon/PROPOSED_AI_AML.md">The proposed architecture</a> details the AI/AML integration and safety boundary. <strong>AI recovery and AML models are planned, not implemented.</strong></p></section>
+</div></div>
+<div class="footer">Sources: <a href="https://paytm.com/support/investor-relations/key-takeaways-from-our-q4fy26-earnings-call">Paytm FY2026 earnings-call summary</a> (merchant scale); <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Payment Aggregator Master Direction</a> (due diligence, monitoring and reporting). Market and pilot targets are proposal assumptions.</div>
+</body></html>
