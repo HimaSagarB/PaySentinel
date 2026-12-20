@@ -106,6 +106,16 @@ class SecurityConfiguration {
                                         .hasAnyRole("MERCHANT", "FINANCE", "ENGINEER", "AUDITOR")
                                         .requestMatchers("/api/v1/operations/**")
                                         .hasAnyRole("FINANCE", "ENGINEER")
+                                        .requestMatchers("/api/v1/shield", "/api/v1/shield/**")
+                                        .access(
+                                                (a, c) ->
+                                                        new org.springframework.security
+                                                                .authorization
+                                                                .AuthorizationDecision(
+                                                                a.get().getPrincipal()
+                                                                                instanceof
+                                                                                MerchantPrincipal p
+                                                                        && !p.apiKey()))
                                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/overview", "/api/v1/overview/**")
                                         .hasAnyRole("MERCHANT", "FINANCE", "ENGINEER", "AUDITOR")
                                         .requestMatchers("/api/v1/engineering/**")
