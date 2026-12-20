@@ -37,7 +37,7 @@ class FoundationIT {
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM flyway_schema_history WHERE success",
                                 Integer.class))
-                .isEqualTo(13);
+                .isEqualTo(14);
         mvc.perform(get("/actuator/health/readiness"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
