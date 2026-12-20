@@ -54,4 +54,23 @@ public class InvestigationController {
         audit.record(p.merchantId(),p.userId(),"intelligence.ai.generated",id);
         return result;
     }
+    @GetMapping("/{id}/packet")
+    public Map<String,Object> packet(@AuthenticationPrincipal MerchantPrincipal p,@PathVariable UUID id) {
+        var item=scope(p,id);
+        var caseFull=db.queryForMap("SELECT id,model,score,volume,refunds,payouts,state,reason,reviewer,reviewed,opened FROM intelligence_cases WHERE id=? AND merchant_id=?",id,p.merchantId());
+        var inv=db.queryForList("SELECT result::text AS result,created_at FROM intelligence_investigations WHERE case_id=? AND merchant_id=? ORDER BY created_at DESC,id DESC LIMIT 1",id,p.merchantId());
+        Object investigation=Map.of();
+        if (!inv.isEmpty()) {
+            try { investigation=mapper.readValue((String) inv.getFirst().get("result"),Map.class); }
+            catch (Exception e) { throw ApiException.conflict("Stored investigation could not be read"); }
+        }
+        audit.record(p.merchantId(),p.userId(),"intelligence.packet.export",id);
+        return Map.of(
+                "schemaVersion","paysentinel.audit-packet.v1",
+                "synthetic",true,
+                "exportedAt",java.time.Instant.now().toString(),
+                "case",caseFull,
+                "policy",Map.of("anomalyThreshold",0.58,"refundRatioThreshold",0.30,"operator","OR"),
+                "investigation",investigation);
+    }
 }
