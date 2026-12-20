@@ -122,10 +122,20 @@ class CheckoutController {
             INSERT INTO recovery_advice(payment_id,model,health,attempts,retry,alternative,organic,recommendation)
             VALUES (?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING
             """,id,ai.version(),health,history.size(),scores[0],scores[1],scores[2],choice);
+        if (history.size() >= 2) {
+            jdbc.update("""
+                INSERT INTO sentinel_alerts(id,merchant_id,ref_id,alert_type,severity,channel,payload)
+                VALUES (?,?,?,?,?,?,jsonb_build_object(
+                    'orderId',?::text, 'paymentId',?::text, 'attempts',?::int, 'amountPaise',?::bigint,
+                    'integrationTarget','Paytm UPI Circle primary holder notification',
+                    'synthetic',true))
+                """, UUID.randomUUID(), s.merchant(), id, "GUARDIAN_ALERT", "MEDIUM", "UPI_CIRCLE_HOOK",
+                    s.order().toString(), id.toString(), history.size(), last.amountPaise());
+        }
         return jdbc.queryForMap("SELECT * FROM recovery_advice WHERE payment_id=?",id);
     }
 
-    record Question(@NotBlank @Size(max=500) String question) {}
+    record Question(@NotBlank @Size(max=500) String question, @Size(max=10) String language) {}
 
     @PostMapping("/checkout/payments/{id}/assistant")
     LlmAssistant.Answer explain(@RequestHeader("X-Checkout-Token") String token,
@@ -140,7 +150,7 @@ class CheckoutController {
                 "FAILED means a definitive gateway failure, not an unresolved gateway outcome. UNKNOWN, PROCESSING and CAPTURE_PENDING are unresolved and require original-provider verification before any new attempt. Never promise no bank debit solely from a failed gateway record. All actions require current backend checks and customer confirmation."));
         var advice=jdbc.queryForList("SELECT model,recommendation,alternative,retry,organic FROM recovery_advice WHERE payment_id=?",id);
         if (!advice.isEmpty()) { var details=new HashMap<String,Object>(advice.getFirst()); details.put("alternativeMethod",payment.method().equals("UPI") ? "CARD" : "UPI"); details.put("definitions","SWITCH selects alternativeMethod. alternative estimates completion after switching; retry estimates completion after waiting and retrying the same method; organic estimates completion without prompting. All are synthetic model estimates, not guarantees. Actual eligibility is checked again by the backend."); evidence.add(new LlmAssistant.Evidence("advice","HISTORICAL_SYNTHETIC_MODEL_ESTIMATE",details)); }
-        return llm.ask("Explain the payment snapshot and advice, if present, in simple language. Do not authorize an action. Use EXPLAIN as recommendation. Advice is historical; payment status may change after this snapshot.",request.question(),evidence);
+        return llm.ask("Explain the payment snapshot and advice, if present, in simple language. Do not authorize an action. Use EXPLAIN as recommendation. Advice is historical; payment status may change after this snapshot.",request.question(),evidence,LlmAssistant.normalizeLanguage(request.language()));
     }
 
     @PostMapping("/checkout/payments")
@@ -170,11 +180,18 @@ class CheckoutController {
     }
 
     private ResponseEntity<PaymentStore.Payment> result(PaymentStore.Payment p) {
-        return ResponseEntity.status(
-                        Set.of("UNKNOWN", "PROCESSING", "CAPTURE_PENDING").contains(p.state())
-                                ? 202
-                                : 200)
-                .body(p);
+        boolean unresolved = Set.of("UNKNOWN", "PROCESSING", "CAPTURE_PENDING").contains(p.state());
+        if (unresolved) {
+            jdbc.update("""
+                INSERT INTO sentinel_alerts(id,merchant_id,ref_id,alert_type,severity,channel,payload)
+                VALUES (?,?,?,?,?,?,jsonb_build_object(
+                    'orderId',?::text, 'paymentId',?::text, 'state',?::text, 'amountPaise',?::bigint,
+                    'integrationTarget','Paytm UPI Circle primary holder notification',
+                    'synthetic',true))
+                """, UUID.randomUUID(), p.merchantId(), p.id(), "GUARDIAN_ALERT", "HIGH", "UPI_CIRCLE_HOOK",
+                    p.orderId().toString(), p.id().toString(), p.state(), p.amountPaise());
+        }
+        return ResponseEntity.status(unresolved ? 202 : 200).body(p);
     }
 
     private Scope scope(String token) {
