@@ -28,7 +28,7 @@ jobs:
           cp docs/hackathon/assets/PaytmKaro.html _site/index.html
           cp docs/hackathon/assets/Checkout.webm _site/Checkout.webm
           cp docs/hackathon/assets/Reliability-evidence.zip _site/Reliability-evidence.zip
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
