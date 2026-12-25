@@ -29,7 +29,7 @@ jobs:
           cp docs/hackathon/assets/Checkout.webm _site/Checkout.webm
           cp docs/hackathon/assets/Reliability-evidence.zip _site/Reliability-evidence.zip
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: "_site"
       - id: deployment
